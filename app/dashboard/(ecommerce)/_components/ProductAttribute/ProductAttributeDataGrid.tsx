@@ -1,4 +1,5 @@
 // material-ui
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { Box, Button, IconButton, Tooltip, Typography, Chip } from '@mui/material';
 
 // project import
@@ -17,78 +18,8 @@ import ProductAttributeModel from '../../_types/Product/ProductAttributeModel';
 import { MRT_Column } from '@root/app/types/MRT_Column';
 
 import { MRT_Row } from 'material-react-table';
-import AttributeType from '@root/app/types/enums/AttributeType';
 
-// Mapping function for AttributeType to get descriptive names and colors
-const getAttributeTypeConfig = (type: AttributeType): { label: string; color: 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' | 'default' } => {
-  const t = useTranslations("fields.productAttribute.attributeTypes");
-  const attributeTypeMap: Record<AttributeType, { label: string; color: 'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning' | 'default' }> = {
-    [AttributeType.Color]: {
-      label: t('Color'),
-      color: 'primary' as const
-    },
-    [AttributeType.Size]: {
-      label: t('Size'),
-      color: 'secondary' as const
-    },
-    [AttributeType.Weight]: {
-      label: t('Weight'),
-      color: 'info' as const
-    },
-    [AttributeType.Length]: {
-      label: t('Length'),
-      color: 'success' as const
-    },
-    [AttributeType.Width]: {
-      label: t('Width'),
-      color: 'warning' as const
-    },
-    [AttributeType.Height]: {
-      label: t('Height'),
-      color: 'error' as const
-    },
-    [AttributeType.Material]: {
-      label: t('Material'),
-      color: 'primary' as const
-    },
-    [AttributeType.Style]: {
-      label: t('Style'),
-      color: 'secondary' as const
-    },
-    [AttributeType.Pattern]: {
-      label: t('Pattern'),
-      color: 'info' as const
-    },
-    [AttributeType.Brand]: {
-      label: t('Brand'),
-      color: 'success' as const
-    },
-    [AttributeType.Model]: {
-      label: t('Model'),
-      color: 'warning' as const
-    },
-    [AttributeType.AgeRange]: {
-      label: t('AgeRange'),
-      color: 'error'
-    },
-    [AttributeType.Occasion]: {
-      label: t('Occasion'),
-      color: 'warning'
-    },
-    [AttributeType.Gender]: {
-      label: t('Gender'),
-      color: 'success'
-    },
-    [AttributeType.FitAndCare]: {
-      label: t('FitAndCare'),
-      color: 'warning'
-    }
-  };
 
-  return attributeTypeMap[type] || { label: `Unknown Type (${type})`, color: 'default' as const };
-};
-
-// ===============================|| COLOR BOX ||=============================== //
 
 export default function ProductAttributeDataGrid() {
   const t = useTranslations("");
@@ -104,6 +35,7 @@ export default function ProductAttributeDataGrid() {
   const [refetch, setRefetch] = useState<number | undefined>(undefined);
   const [fieldsName, buttonName] = ['fields.productAttribute.', 'buttons.productAttribute.'];
 
+  const {types, label: typeLabel} = useAttributeTypes();
   const columns = useMemo<MRT_Column<ProductAttributeModel>[]>(
     () => [
       {
@@ -124,11 +56,11 @@ export default function ProductAttributeDataGrid() {
         enableClickToCopy: true,
         type: 'string',
         Cell: ({ row }) => {
-          const config = getAttributeTypeConfig(row.original.attributeType);
+
           return (
             <Chip
-              label={config.label}
-              color={config.color}
+              label={typeLabel(row.original.attributeType)}
+              color="primary"
               size="small"
               variant="outlined"
               sx={{
@@ -152,7 +84,7 @@ export default function ProductAttributeDataGrid() {
         type: 'boolean'
       }
     ],
-    []
+    [types, t]
   );
 
   useEffect(() => {

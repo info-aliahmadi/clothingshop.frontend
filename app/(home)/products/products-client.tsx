@@ -1,5 +1,6 @@
 'use client';
 
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -65,7 +66,7 @@ import {
 import ProductListCard from '../_components/ecommerce/product-list';
 import { PriceRangeSlider } from '../_components/shared/price-range-slider';
 import {catalogGroups} from '../_lib/catalog-policy';
-import {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
+
 import CurrencyViewer from '@root/utils/CurrencyViewer';
 import CONFIG from '@root/config';
 import {INPUT_LIMITS} from '../_lib/input-limits';
@@ -299,7 +300,8 @@ function ProductsPageContent() {
     },
     staleTime: 60_000,
   });
-  const groups = useMemo(() => catalogGroups(catalogAttributes ?? []), [catalogAttributes]);
+  const {types, label: typeLabel} = useAttributeTypes();
+  const groups = useMemo(() => catalogGroups(catalogAttributes ?? [], types), [catalogAttributes, types]);
 
   // ── Fetch all tags (for tag extraction) ─────────
   const { data: tagsData = [] } = useQuery({
@@ -695,7 +697,7 @@ function ProductsPageContent() {
             onClick={() => toggleSection(section, index === 0)}
             className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-ecommerce-text-primary hover:bg-ecommerce-surface-hover transition-colors"
           >
-            {t(attributeTypeLabelKeys[type])}
+            {typeLabel(type)}
             {(expandedSections[section] ?? index === 0) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           <AnimatePresence>

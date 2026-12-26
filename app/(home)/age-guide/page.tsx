@@ -13,7 +13,7 @@ import {CompareBar} from '@(home)/_components/ecommerce/compare-bar';
 import {CompareDrawer} from '@(home)/_components/ecommerce/compare-drawer';
 import {FlyToCart} from '@(home)/_components/ecommerce/fly-to-cart';
 import HomePageService from '@(home)/_services/HomePageService';
-import AttributeType from '@root/app/types/enums/AttributeType';
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import {
   parseAgeRangeKey,
   YOUNG_CHILD_MONTHS_THRESHOLD,
@@ -35,6 +35,8 @@ function childMonthsFromAgeKeys(ageKeys: string[]): number {
 }
 
 export default function AgeGuidePage() {
+  const {byKey, keyFor} = useAttributeTypes();
+  const ageType = byKey.get('agerange');
   const t = useTranslations('homepage.ageGuide');
   const [selectedAgeKeys, setSelectedAgeKeys] = useState<string[]>([]);
   const [selectedStyleKeys, setSelectedStyleKeys] = useState<string[]>([]);
@@ -46,10 +48,11 @@ export default function AgeGuidePage() {
   } | null>(null);
 
   const {data: ageRangeAttributes = []} = useQuery({
-    queryKey: ['all-products-ageRange-attributes'],
+    queryKey: ['all-products-ageRange-attributes', ageType?.id],
+    enabled: !!ageType,
     queryFn: async () => {
       const result = await homePageService.getProductAttributesByType([
-        AttributeType.AgeRange,
+        ageType!.id,
       ]);
       return result.succeeded ? (result.data ?? []) : [];
     },
@@ -91,10 +94,10 @@ export default function AgeGuidePage() {
     return fetchedProducts.filter(
       (p) =>
         !(p.attributes ?? []).some(
-          (a) => a.attributeType === AttributeType.FitAndCare,
+          (a) => keyFor(a.attributeType) === 'fitandcare',
         ),
     );
-  }, [fetchedProducts, hideSafetyWarnings]);
+  }, [fetchedProducts, hideSafetyWarnings, keyFor]);
 
   const matchingAgeLabels = useMemo(() => {
     if (!searchToken) return [];

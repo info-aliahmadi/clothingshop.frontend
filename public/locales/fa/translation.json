@@ -807,7 +807,6 @@
       "subtitle": "سن کودک را وارد کنید تا لباس‌های متناسب با بازه سنی و جدول سایز را ببینید و در صورت نیاز نکات فیت را دریافت کنید.",
       "formTitle": "سن کودک",
       "formSubtitle": "یک یا چند بازه سنی را انتخاب کنید؛ نتایج با کلیک به‌روز می‌شوند.",
-      "quickAges": "بازه سنی",
       "noAgeRanges": "هنوز بازه سنی‌ای تعریف نشده. از پنل مدیریت ویژگی‌های سن را اضافه کنید.",
       "stylesOptional": "سبک (اختیاری)",
       "hideSafetyWarnings": "پنهان کردن لباس‌های دارای نکات فیت",
@@ -825,8 +824,6 @@
       "safetyBadge": "نکته سایز",
       "cardSafe": "ایمن به نظر می‌رسد",
       "cardCaution": "احتیاط",
-      "cardAgeLabel": "سن",
-      "cardSafetyLabel": "سایز و نگهداری",
       "cardNoSafetyWarnings": "برای این لباس نکته فیت ثبت نشده است."
     },
     "giftFinder": {
@@ -1972,6 +1969,7 @@
     "categories": "دسته‌بندی‌ها",
     "common": "اطلاعات پایه",
     "discount": "تخفیف‌ها",
+    "productAttributeTypes": "انواع ویژگی محصول",
     "stateProvince": "استان‌ها",
     "taxRate": "نرخ مالیات",
     "taxCategory": "دسته‌بندی مالیات",
@@ -3132,24 +3130,15 @@
       "description": "توضیحات",
       "displayOrder": "ترتیب نمایش",
       "imagePreviewId": " تصویر پیش‌نمایش",
-      "showOnHomepage": "نمایش در صفحه اصلی",
-      "attributeTypes": {
-        "Color": "رنگ",
-        "Size": "اندازه",
-        "Weight": "وزن",
-        "Length": "طول",
-        "Width": "عرض",
-        "Height": "ارتفاع",
-        "Material": "مواد",
-        "Style": "سبک",
-        "Pattern": "الگو",
-        "Brand": "برند",
-        "Model": "مدل",
-        "AgeRange": "سن کودک (سایز)",
-        "Occasion": "مناسبت",
-        "Gender": "جنسیت",
-        "FitAndCare": "تن‌خور و نگهداری"
-      }
+      "showOnHomepage": "نمایش در صفحه اصلی"
+    },
+    "productAttributeType": {
+      "visibility": "فیلتر فروشگاه",
+      "displayName": "نام نمایشی",
+      "key": "کلید ثابت",
+      "hint": "با حرف انگلیسی شروع کنید. حداکثر ۶۴ حرف انگلیسی، عدد، خط تیره یا زیرخط وارد کنید.",
+      "displayOrder": "ترتیب فیلتر",
+      "filter": "نمایش در فیلترهای فروشگاه در صورت وجود مقدار"
     },
     "stateProvince": {
       "id": "شناسه",
@@ -3451,6 +3440,16 @@
       "delete": "حذف عبارت",
       "cancel": "لغو"
     },
+    "productAttributeType": {
+      "manage": "مدیریت انواع ویژگی",
+      "add": "نوع ویژگی جدید",
+      "edit": "ویرایش",
+      "save": "ذخیره",
+      "delete": "حذف",
+      "close": "بستن",
+      "cancel": "انصراف",
+      "retry": "تلاش مجدد"
+    },
     "stateProvince": {
       "save": "ذخیره",
       "add": "استان جدید",
@@ -3481,6 +3480,10 @@
     }
   },
   "validation": {
+    "productAttributeType": {
+      "duplicate": "این کلید قبلاً ثبت شده است.",
+      "inUse": "این نوع ویژگی در حال استفاده است. ابتدا مقادیر مربوط به آن را حذف کنید."
+    },
     "requiredField": "این فیلد الزامی است",
     "passwordMismatch": "رمزهای عبور مطابقت ندارند",
     "passwordMinLength": "رمز عبور باید حداقل ۶ کاراکتر باشد",
@@ -3652,12 +3655,20 @@
     "emails": "ایمیل‌ها"
   },
   "notification": {
+    "productAttributeType": {
+      "saved": "ذخیره شد",
+      "deleted": "حذف شد",
+      "error": "به‌روزرسانی انواع ویژگی انجام نشد. دوباره تلاش کنید."
+    },
     "success": "موفقیت!",
     "success-description": "عملیات با موفقیت انجام شد.",
     "error": "خطا!",
     "error-description": "عملیات با خطا مواجه شد."
   },
   "dialog": {
+    "productAttributeType": {
+      "delete": "«{name}» حذف شود؟"
+    },
     "add": {
       "title": "افزودن {item} جدید"
     },

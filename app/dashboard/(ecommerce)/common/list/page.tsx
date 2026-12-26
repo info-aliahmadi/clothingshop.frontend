@@ -7,12 +7,18 @@ import Typography from '@mui/material/Typography';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslations } from 'next-intl';
 import { Grid } from '@mui/material';
+import AttributeTypeManager from '../../_components/ProductAttribute/AttributeTypeManager';
+import { AuthorizationContext } from '@dashboard/_components/Authorization/AuthorizationProvider';
+import { SALE_PRODUCT_ATTRIBUTE_MANAGEMENT } from '@dashboard/_lib/Permissions';
 import StateProvinceDataGrid from '../../_components/StateProvince/StateProvinceDataGrid';
 import TaxCategoryDataGrid from '../../_components/TaxCategory/TaxCategoryDataGrid';
 import TaxRateDataGrid from '../../_components/TaxRate/TaxRateDataGrid';
 
 function CommonList() {
   const t = useTranslations("");
+
+  const auth = React.useContext(AuthorizationContext);
+  const canManageTypes = auth?.permissions?.includes(SALE_PRODUCT_ATTRIBUTE_MANAGEMENT) ?? false;
 
   const [expanded, setExpanded] = React.useState<string | false>(false);
 
@@ -40,6 +46,23 @@ function CommonList() {
             </AccordionSummary>
             <AccordionDetails>
               <StateProvinceDataGrid />
+            </AccordionDetails>
+          </Accordion>
+          <Accordion expanded={expanded === 'attributeTypes'} onChange={handleChange('attributeTypes')}>
+            <AccordionSummary
+              expandIcon={<ExpandMoreIcon />}
+              aria-controls="attribute-types-content"
+              id="attribute-types-header"
+            >
+              <Typography component="span" sx={{ width: '33%', flexShrink: 0 }}>
+                {t('pages.productAttributeTypes')}
+              </Typography>
+              <Typography component="span" sx={{ color: 'text.secondary' }}>
+                {t('buttons.productAttributeType.manage')}
+              </Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              {expanded === 'attributeTypes' && <AttributeTypeManager canManage={canManageTypes} />}
             </AccordionDetails>
           </Accordion>
           <Accordion expanded={expanded === 'taxCategory'} onChange={handleChange('taxCategory')}>

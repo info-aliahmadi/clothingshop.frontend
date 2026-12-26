@@ -9,7 +9,7 @@ import ProductVariantModel from '../../_types/Product/ProductVariantModel';
 import InventoryModel from '../../_types/Product/InventoryModel';
 import ProductAttributeModel from '../../_types/Product/ProductAttributeModel';
 import ProductAttributeService from '../../_service/ProductAttributeService';
-import AttributeType from '@root/app/types/enums/AttributeType';
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import CurrencyInput from '@root/app/dashboard/_components/Currency/CurrencyInput';
 import CONFIG from '@root/config';
 import QuantityInput from '@root/app/dashboard/_components/MeasureType/QuantityInput';
@@ -52,32 +52,16 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
     });
   }, [jwt]);
 
+  const {keyFor} = useAttributeTypes();
   const generateVariantSku = useCallback((attributes: ProductAttributeModel[]): string => {
     const baseSku = values.sku?.trim() || '';
     const parts: string[] = [];
     if (baseSku) parts.push(baseSku);
 
-    const sizeAttr = attributes.find((a) => a.attributeType === AttributeType.Size);
-    const colorAttr = attributes.find((a) => a.attributeType === AttributeType.Color);
-    const patternAttr = attributes.find((a) => a.attributeType === AttributeType.Pattern);
-    const materialAttr = attributes.find((a) => a.attributeType === AttributeType.Material);
-    const heightAttr = attributes.find((a) => a.attributeType === AttributeType.Height);
-    const lengthAttr = attributes.find((a) => a.attributeType === AttributeType.Length);
-    const widthAttr = attributes.find((a) => a.attributeType === AttributeType.Width);
-    const weightAttr = attributes.find((a) => a.attributeType === AttributeType.Weight);
-    const brandAttr = attributes.find((a) => a.attributeType === AttributeType.Brand);
-    const modelAttr = attributes.find((a) => a.attributeType === AttributeType.Model);
-
-    const ageRangeAttr = attributes.find((a) => a.attributeType === AttributeType.AgeRange);
-    const occasionAttr = attributes.find((a) => a.attributeType === AttributeType.Occasion);
-    const genderAttr = attributes.find((a) => a.attributeType === AttributeType.Gender);
-
     const ordered = [
-      sizeAttr, colorAttr, patternAttr, materialAttr,
-      heightAttr, lengthAttr, widthAttr, weightAttr,
-      brandAttr, modelAttr, ageRangeAttr, occasionAttr,
-      genderAttr
-    ];
+      'size', 'color', 'pattern', 'material', 'height', 'length', 'width', 'weight',
+      'brand', 'model', 'agerange', 'occasion', 'gender',
+    ].map(key => attributes.find(a => keyFor(a.attributeType) === key));
 
     for (const attr of ordered) {
       if (attr?.key) parts.push(attr.key);
@@ -90,7 +74,7 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
     }
 
     return parts.join('-');
-  }, [values.sku]);
+  }, [values.sku, keyFor]);
 
   const createDefaultVariant = (): ProductVariantWithKey => {
     const nextIndex = (variants.length || 0) + 1;

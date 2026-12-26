@@ -1,5 +1,6 @@
 'use client';
 
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { X, ShoppingCart, GitCompareArrows, Package } from 'lucide-react';
@@ -16,7 +17,7 @@ import CurrencyViewer from '@root/utils/CurrencyViewer';
 import CONFIG from '@root/config';
 import type CompareItem from '../../_types/Product/CompareItem';
 import AttributeType, {
-  attributeTypeLabelKeys,
+
 } from '@root/app/types/enums/AttributeType';
 import type ProductAttributeDisplayModel from '../../_types/Product/ProductAttributeDisplayModel';
 
@@ -148,14 +149,7 @@ export function CompareDrawer() {
 
   const attributeTypes = useMemo(() => getAttributeTypes(items), [items]);
 
-  const getAttributeLabel = (type: AttributeType) => {
-    const key = attributeTypeLabelKeys[type];
-    if (key) {
-      const label = t(key);
-      if (label && label !== key) return label;
-    }
-    return AttributeType[type] ?? String(type);
-  };
+  const {label: getAttributeLabel} = useAttributeTypes();
 
   const handleAddToCart = (item: CompareItem) => {
     addToCart.mutate({

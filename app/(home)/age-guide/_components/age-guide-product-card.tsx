@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, Baby, CheckCircle2, ShieldAlert, ShoppingCart } from 'lucide-react';
 import { motion } from 'framer-motion';
-import AttributeType from '@root/app/types/enums/AttributeType';
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import type ProductDisplayModel from '@(home)/_types/Product/ProductDisplayModel';
 import { getProductPricing } from '@(home)/_types/Product/ProductDisplayModel';
 import { cn, GetImage, productPath } from '@(home)/_lib/utils';
@@ -23,6 +23,7 @@ export function AgeGuideProductCard({
   product,
   index = 0,
 }: Readonly<AgeGuideProductCardProps>) {
+  const {byKey, keyFor} = useAttributeTypes();
   const t = useTranslations('homepage.ageGuide');
   const tCommon = useTranslations('homepage.common');
   const { handleAddToCartWithAnimation } = useFlyToCart();
@@ -34,10 +35,10 @@ export function AgeGuideProductCard({
   );
 
   const ageAttrs = (product.attributes ?? []).filter(
-    (a) => a.attributeType === AttributeType.AgeRange,
+    (a) => keyFor(a.attributeType) === 'agerange',
   );
   const safetyAttrs = (product.attributes ?? []).filter(
-    (a) => a.attributeType === AttributeType.FitAndCare,
+    (a) => keyFor(a.attributeType) === 'fitandcare',
   );
 
   const hasCaution = safetyAttrs.length > 0;
@@ -134,7 +135,7 @@ export function AgeGuideProductCard({
             <div className="space-y-1.5">
               <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ecommerce-text-muted">
                 <Baby className="size-3.5 text-orange-500" aria-hidden />
-                {t('cardAgeLabel')}
+                {byKey.get('agerange')?.displayName}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {ageAttrs.map((attr) => (
@@ -158,7 +159,7 @@ export function AgeGuideProductCard({
                 )}
                 aria-hidden
               />
-              {t('cardSafetyLabel')}
+              {byKey.get('fitandcare')?.displayName}
             </p>
             {safetyAttrs.length > 0 ? (
               <ul className="space-y-1">

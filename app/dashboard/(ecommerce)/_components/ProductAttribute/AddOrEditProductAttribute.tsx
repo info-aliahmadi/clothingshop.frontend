@@ -23,7 +23,7 @@ import ProductAttributeModel from '../../_types/Product/ProductAttributeModel';
 import ProductAttributeService from '../../_service/ProductAttributeService';
 import ImageUpload from '@dashboard/_components/FileUpload/ImageUpload';
 import SelectAttributeType from './SelectAttributeType';
-import AttributeType from '@root/app/types/enums/AttributeType';
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 
 
 export default function AddOrEditProductAttribute(
@@ -42,6 +42,7 @@ export default function AddOrEditProductAttribute(
     }>) {
   const t = useTranslations("");
   const [fieldsName, validation, buttonName] = ['fields.productAttribute.', 'validation.productAttribute.', 'buttons.productAttribute.'];
+  const {types} = useAttributeTypes();
   const dialogName = t('pages.productAttributes');
   const [productAttribute, setProductAttribute] = useState<ProductAttributeModel>();
   const [notify, setNotify] = useState<NotifyProps>({ open: false });
@@ -135,7 +136,7 @@ export default function AddOrEditProductAttribute(
     id: productAttribute?.id ?? 0,
     displayName: productAttribute?.displayName ?? '',
     key: productAttribute?.key ?? '',
-    attributeType: productAttribute?.attributeType ?? AttributeType.Color,
+    attributeType: productAttribute?.attributeType ?? types[0]?.id ?? -1,
     imagePreviewId: productAttribute?.imagePreviewId ?? null,
     displayOrder: productAttribute?.displayOrder ?? 0,
     description: productAttribute?.description ?? '',
@@ -151,7 +152,7 @@ export default function AddOrEditProductAttribute(
           enableReinitialize={true}
           validationSchema={Yup.object().shape({
             displayName: Yup.string().max(70).required('Display Name is required'),
-            attributeType: Yup.string().required('AttributeType is required'),
+            attributeType: Yup.number().oneOf(types.map(type => type.id)).required(),
             key: Yup.string().required('Key is required'),
           })}
           onSubmit={async (values, { setErrors, setStatus, setSubmitting }) => {

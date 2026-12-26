@@ -18,32 +18,31 @@ import {
   ShieldAlert,
   Tag,
 } from 'lucide-react';
-import AttributeType from '@root/app/types/enums/AttributeType';
 import type ProductAttributeDisplayModel from '../_types/Product/ProductAttributeDisplayModel';
 
-const ATTRIBUTE_ICONS: Partial<Record<AttributeType, ComponentType<LucideProps>>> = {
-  [AttributeType.Color]: Palette,
-  [AttributeType.Size]: Ruler,
-  [AttributeType.Weight]: Scale,
-  [AttributeType.Length]: MoveHorizontal,
-  [AttributeType.Width]: ArrowLeftRight,
-  [AttributeType.Height]: MoveVertical,
-  [AttributeType.Material]: Layers,
-  [AttributeType.Style]: Shapes,
-  [AttributeType.Pattern]: Shapes,
-  [AttributeType.Brand]: Award,
-  [AttributeType.Model]: Box,
-  [AttributeType.AgeRange]: Baby,
-  [AttributeType.Occasion]: CalendarDays,
-  [AttributeType.Gender]: Shirt,
-  [AttributeType.FitAndCare]: ShieldAlert,
+const ATTRIBUTE_ICONS: Partial<Record<string, ComponentType<LucideProps>>> = {
+  color: Palette,
+  size: Ruler,
+  weight: Scale,
+  length: MoveHorizontal,
+  width: ArrowLeftRight,
+  height: MoveVertical,
+  material: Layers,
+  style: Shapes,
+  pattern: Shapes,
+  brand: Award,
+  model: Box,
+  agerange: Baby,
+  occasion: CalendarDays,
+  gender: Shirt,
+  fitandcare: ShieldAlert,
 };
 
 export function getAttributeIcon(
-  type: AttributeType | undefined,
+  type: string,
 ): ComponentType<LucideProps> {
-  if (type === undefined) return Tag;
-  return ATTRIBUTE_ICONS[type] ?? Tag;
+
+  return Object.hasOwn(ATTRIBUTE_ICONS, type) ? ATTRIBUTE_ICONS[type]! : Tag;
 }
 
 const PRIORITY_INDEX = new Map(
@@ -53,15 +52,16 @@ const PRIORITY_INDEX = new Map(
 /** Compact attribute chips for product cards/lists. */
 export function getListingAttributes(
   attributes: ProductAttributeDisplayModel[] | undefined,
+  keyFor: (id: number) => string,
   limit = 3,
 ): ProductAttributeDisplayModel[] {
   return [...(attributes ?? [])]
-    .filter((attribute) => !hiddenCardTypes.has(attribute.attributeType))
+    .filter((attribute) => !hiddenCardTypes.has(keyFor(attribute.attributeType)))
     .sort((a, b) => {
       const aRank =
-        PRIORITY_INDEX.get(a.attributeType) ?? Number.MAX_SAFE_INTEGER;
+        PRIORITY_INDEX.get(keyFor(a.attributeType)) ?? Number.MAX_SAFE_INTEGER;
       const bRank =
-        PRIORITY_INDEX.get(b.attributeType) ?? Number.MAX_SAFE_INTEGER;
+        PRIORITY_INDEX.get(keyFor(b.attributeType)) ?? Number.MAX_SAFE_INTEGER;
       if (aRank !== bRank) return aRank - bRank;
       return (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
     })

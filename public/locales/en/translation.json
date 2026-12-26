@@ -818,7 +818,6 @@
       "subtitle": "Enter your child's age to see pieces matched to recommended size ranges, with clear fit notes when needed.",
       "formTitle": "Child's age",
       "formSubtitle": "Select one or more age ranges, then results update as you click.",
-      "quickAges": "Age range",
       "noAgeRanges": "No age ranges yet. Add Age attributes in the admin dashboard.",
       "stylesOptional": "Style (optional)",
       "hideSafetyWarnings": "Hide pieces with fit notes",
@@ -836,8 +835,6 @@
       "safetyBadge": "Fit note",
       "cardSafe": "Looks safe",
       "cardCaution": "Caution",
-      "cardAgeLabel": "Age",
-      "cardSafetyLabel": "Fit & care",
       "cardNoSafetyWarnings": "No fit notes listed for this piece."
     },
     "giftFinder": {
@@ -1995,6 +1992,7 @@
     "common": "Commons",
     "discount": "Discounts",
     "productTag": "Product Tags",
+    "productAttributeTypes": "Attribute Types",
     "stateProvince": "State/Provinces",
     "taxRate": "Tax Rates",
     "taxCategory": "Tax Categories",
@@ -3150,24 +3148,15 @@
       "description": "Description",
       "displayOrder": "Display Order",
       "imagePreviewId": "Image Preview",
-      "showOnHomepage": "Show On Homepage",
-      "attributeTypes": {
-        "Color": "Color",
-        "Size": "Size",
-        "Weight": "Weight",
-        "Length": "Length",
-        "Width": "Width",
-        "Height": "Height",
-        "Material": "Material",
-        "Style": "Style",
-        "Pattern": "Pattern",
-        "Brand": "Brand",
-        "Model": "Model",
-        "AgeRange": "Kids' size (age)",
-        "Occasion": "Occasion",
-        "Gender": "Gender",
-        "FitAndCare": "Fit & care"
-      }
+      "showOnHomepage": "Show On Homepage"
+    },
+    "productAttributeType": {
+      "visibility": "Shop filter",
+      "displayName": "Display name",
+      "key": "Permanent key",
+      "hint": "Start with a letter. Use up to 64 English letters, digits, hyphens or underscores.",
+      "displayOrder": "Filter order",
+      "filter": "Show in shop filters when values exist"
     },
     "stateProvince": {
       "id": "Id",
@@ -3461,6 +3450,16 @@
       "delete": "Delete Term",
       "cancel": "Cancel"
     },
+    "productAttributeType": {
+      "manage": "Manage attribute types",
+      "add": "New attribute type",
+      "edit": "Edit",
+      "save": "Save",
+      "delete": "Delete",
+      "close": "Close",
+      "cancel": "Cancel",
+      "retry": "Retry"
+    },
     "stateProvince": {
       "save": "Save",
       "add": "New State/Province",
@@ -3487,6 +3486,10 @@
     }
   },
   "validation": {
+    "productAttributeType": {
+      "duplicate": "This key is already taken.",
+      "inUse": "This type is in use. Remove its attribute values before deleting it."
+    },
     "requiredField": "This field is required",
     "passwordMismatch": "Passwords do not match",
     "passwordMinLength": "Password must be at least 6 characters",
@@ -3658,12 +3661,20 @@
     "emails": "Emails"
   },
   "notification": {
+    "productAttributeType": {
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "error": "Could not update the attribute types. Please try again."
+    },
     "success": "Success!",
     "success-description": "The operation done successfully.",
     "error": "Error!",
     "error-description": "The operation failed."
   },
   "dialog": {
+    "productAttributeType": {
+      "delete": "Delete “{name}”?"
+    },
     "add": {
       "title": "Add New {item}"
     },

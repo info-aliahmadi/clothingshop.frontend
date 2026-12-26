@@ -1,5 +1,6 @@
 'use client';
 
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { StarRating } from '../../_components/ui/star-rating';
 import { ShoppingCart, Heart, Eye, GitCompareArrows, Check } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -45,7 +46,8 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
 
   const rating = product.approvedTotalReviews > 0 ? product.approvedRatingSum / product.approvedTotalReviews : 0;
   const { cheapestVariant, hasMultipleVariants, minSellPrice, maxSellPrice, totalStock } = getProductPricing(product.variants ?? []);
-  const listingAttributes = getListingAttributes(product.attributes, 4);
+  const {label: typeLabel, keyFor} = useAttributeTypes();
+  const listingAttributes = getListingAttributes(product.attributes, keyFor, 4);
   const variantAttributes = (cheapestVariant?.productAttributes ?? []).slice(0, 2);
   const primaryCategory = product.categories?.find((c) => Boolean(c?.color?.trim())) ?? product.categories?.find(Boolean);
   const categoryColor = primaryCategory?.color?.trim();
@@ -261,7 +263,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                 {(variantAttributes.length > 0 || hasMultipleVariants) && (
                   <div className="mb-2 flex flex-wrap items-center gap-1.5">
                     {variantAttributes.map((attribute) => {
-                      const Icon = getAttributeIcon(attribute.attributeType);
+                      const Icon = getAttributeIcon(keyFor(attribute.attributeType));
                       return (
                         <Badge
                           key={attribute.id}
@@ -275,7 +277,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                     {hasMultipleVariants && (
                       <span className="text-xs text-ecommerce-text-muted">
                         {getVariantSummary(product.variants ?? [])
-                          .map((item) => `${item.count} ${t(item.translationKey)}`)
+                          .map((item) => `${item.count} ${typeLabel(item.attributeType)}`)
                           .join(' · ')}
                       </span>
                     )}
@@ -285,7 +287,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                 {listingAttributes.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
                     {listingAttributes.map((attribute) => {
-                      const Icon = getAttributeIcon(attribute.attributeType);
+                      const Icon = getAttributeIcon(keyFor(attribute.attributeType));
                       return (
                         <Badge
                           key={attribute.id}

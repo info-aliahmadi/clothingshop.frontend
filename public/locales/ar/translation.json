@@ -785,7 +785,6 @@
       "subtitle": "حدّد عمر طفلك لعرض القطع المناسبة وقراءة ملاحظات المقاس.",
       "formTitle": "عمر الطفل",
       "formSubtitle": "اختر فئة عمرية أو أكثر؛ تتحدث النتائج عند النقر.",
-      "quickAges": "الفئة العمرية",
       "noAgeRanges": "لا توجد فئات عمرية بعد. أضف سمات العمر من لوحة الإدارة.",
       "stylesOptional": "الأسلوب (اختياري)",
       "hideSafetyWarnings": "إخفاء القطع التي لها ملاحظات على المقاس",
@@ -803,8 +802,6 @@
       "safetyBadge": "ملاحظة على المقاس",
       "cardSafe": "يبدو آمناً",
       "cardCaution": "تحذير",
-      "cardAgeLabel": "العمر",
-      "cardSafetyLabel": "المقاس والعناية",
       "cardNoSafetyWarnings": "لا توجد ملاحظات خاصة بمقاس هذه القطعة."
     },
     "giftFinder": {
@@ -1957,6 +1954,7 @@
     "discount": "تخفیف‌ها",
     "productAttribute": "خصوصیات محصول",
     "productTag": "برچسب‌های محصول",
+    "productAttributeTypes": "أنواع خصائص المنتج",
     "stateProvince": "استان/پروینس",
     "taxRate": "نرخ مالیات",
     "taxCategory": "دسته‌بندی مالیات",
@@ -3082,24 +3080,15 @@
       "description": "توضیحات",
       "displayOrder": "ترتیب نمایش",
       "imagePreviewId": "تصویر پیش‌نمایش",
-      "showOnHomepage": "نمایش در صفحه اصلی",
-      "attributeTypes": {
-        "Color": "اللون",
-        "Size": "المقاس",
-        "Weight": "الوزن",
-        "Length": "الطول",
-        "Width": "العرض",
-        "Height": "الارتفاع",
-        "Material": "الخامة",
-        "Style": "الأسلوب",
-        "Pattern": "النقشة",
-        "Brand": "العلامة التجارية",
-        "Model": "الموديل",
-        "AgeRange": "مقاس الأطفال حسب العمر",
-        "Occasion": "المناسبة",
-        "Gender": "الجنس",
-        "FitAndCare": "المقاس والعناية"
-      }
+      "showOnHomepage": "نمایش در صفحه اصلی"
+    },
+    "productAttributeType": {
+      "visibility": "فلتر المتجر",
+      "displayName": "الاسم المعروض",
+      "key": "المفتاح الدائم",
+      "hint": "ابدأ بحرف إنجليزي واستخدم حتى 64 حرفاً إنجليزياً أو رقماً أو شرطة أو شرطة سفلية.",
+      "displayOrder": "ترتيب التصفية",
+      "filter": "عرض في فلاتر المتجر عند وجود قيم"
     },
     "stateProvince": {
       "id": "شناسه",
@@ -3352,6 +3341,16 @@
       "paymentAccounts": "الحسابات",
       "paymentAccountsTitle": "مدفوعات وحسابات المستخدم البنكية"
     },
+    "productAttributeType": {
+      "manage": "إدارة أنواع الخصائص",
+      "add": "نوع خاصية جديد",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "delete": "حذف",
+      "close": "إغلاق",
+      "cancel": "إلغاء",
+      "retry": "إعادة المحاولة"
+    },
     "stateProvince": {
       "save": "ذخیره",
       "add": "افزودن استان جدید",
@@ -3378,6 +3377,10 @@
     }
   },
   "validation": {
+    "productAttributeType": {
+      "duplicate": "المفتاح مستخدم بالفعل.",
+      "inUse": "هذا النوع مستخدم. احذف قيم الخصائص المرتبطة به أولاً."
+    },
     "requiredField": "هذا الحقل مطلوب",
     "passwordMismatch": "كلمتا المرور غير متطابقتين",
     "passwordMinLength": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
@@ -3535,12 +3538,20 @@
     "emails": "البريد الإلكتروني"
   },
   "notification": {
+    "productAttributeType": {
+      "saved": "تم الحفظ",
+      "deleted": "تم الحذف",
+      "error": "تعذر تحديث أنواع الخصائص. حاول مجدداً."
+    },
     "success": "موفقیت!",
     "success-description": "عملیات با موفقیت انجام شد.",
     "error": "خطا!",
     "error-description": "عملیات با خطا مواجه شد."
   },
   "dialog": {
+    "productAttributeType": {
+      "delete": "حذف «{name}»؟"
+    },
     "add": {
       "title": "افزودن {item} جدید"
     },

@@ -1,5 +1,6 @@
 'use client';
 
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { ShoppingCart, Heart, Eye, GitCompareArrows, Check } from 'lucide-react';
 import { StarRating } from '../ui/star-rating';
 import { Button } from '../ui/button';
@@ -36,7 +37,8 @@ export function ProductCard({
   const image = GetImage(product.imagePreview, true);
   const rating = product.approvedTotalReviews > 0 ? product.approvedRatingSum / product.approvedTotalReviews : 0;
   const { cheapestVariant, hasMultipleVariants, minSellPrice, maxSellPrice, totalStock } = getProductPricing(product.variants ?? []);
-  const listingAttributes = getListingAttributes(product.attributes, 4);
+  const {label: typeLabel, keyFor} = useAttributeTypes();
+  const listingAttributes = getListingAttributes(product.attributes, keyFor, 4);
   const variantAttributes = (cheapestVariant?.productAttributes ?? []).slice(0, 3);
   const t = useTranslations();
   const { isInWishlist } = useWishlistStore();
@@ -355,7 +357,7 @@ export function ProductCard({
               {(variantAttributes.length > 0 || hasMultipleVariants) && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   {variantAttributes.map((attribute) => {
-                    const Icon = getAttributeIcon(attribute.attributeType);
+                    const Icon = getAttributeIcon(keyFor(attribute.attributeType));
                     return (
                       <Badge
                         key={attribute.id}
@@ -369,7 +371,7 @@ export function ProductCard({
                   {hasMultipleVariants && (
                     <span className="text-xs text-ecommerce-text-muted">
                       {getVariantSummary(product.variants ?? [])
-                        .map((item) => `${item.count} ${t(item.translationKey)}`)
+                        .map((item) => `${item.count} ${typeLabel(item.attributeType)}`)
                         .join(' · ')}
                     </span>
                   )}
@@ -379,7 +381,7 @@ export function ProductCard({
               {listingAttributes.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {listingAttributes.map((attribute) => {
-                    const Icon = getAttributeIcon(attribute.attributeType);
+                    const Icon = getAttributeIcon(keyFor(attribute.attributeType));
                     return (
                       <Badge
                         key={attribute.id}

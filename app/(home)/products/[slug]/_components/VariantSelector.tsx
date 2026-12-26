@@ -1,11 +1,12 @@
 'use client';
 
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ProductAttributeDisplayModel from '../../../_types/Product/ProductAttributeDisplayModel';
 import { getCheapestVariant } from '../../../_types/Product/ProductDisplayModel';
 import {variantTypes} from '../../../_lib/catalog-policy';
-import AttributeType, {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
+import type AttributeType from '@root/app/types/enums/AttributeType';
 import { SizeGuideModal } from '@root/app/(home)/_components/ecommerce/size-guide-modal';
 import { Ruler } from 'lucide-react';
 import ProductVariantDisplayModel from '@root/app/(home)/_types/Product/ProductVariantDisplayModel';
@@ -20,15 +21,9 @@ interface VariantOption {
 
 interface AttributeTypeConfig {
   type: AttributeType;
-  translationKey: string;
+
   style: 'color' | 'button';
 }
-
-const ATTRIBUTE_CONFIGS: AttributeTypeConfig[] = variantTypes.map(type => ({
-  type,
-  translationKey: attributeTypeLabelKeys[type],
-  style: type === AttributeType.Color ? 'color' : 'button',
-}));
 
 interface VariantSelectorProps {
   variants: ProductVariantDisplayModel[];
@@ -163,16 +158,26 @@ function computeAutoSelection(
 export default function VariantSelector({ variants, onVariantChange }: Readonly<VariantSelectorProps>) {
   const t = useTranslations();
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const {label: typeLabel, keyFor} = useAttributeTypes();
+  // Derive dimensions from the SKU data even while type names are loading.
   const attributesByType = useMemo(() => {
+    const ids = new Set(variants.flatMap(v => (v.productAttributes ?? []).map(a => a.attributeType)));
     const map = new Map<AttributeType, VariantOption[]>();
-    for (const config of ATTRIBUTE_CONFIGS) {
-      const options = getUniqueAttributes(variants, config.type);
-      if (options.length > 0) {
-        map.set(config.type, options);
-      }
+    for (const type of ids) {
+      const options = getUniqueAttributes(variants, type);
+      if (options.length) map.set(type, options);
     }
     return map;
   }, [variants]);
+  const configs = useMemo(() => {
+    const priority = (id: number) => {
+      const index = variantTypes.indexOf(keyFor(id));
+      return index < 0 ? variantTypes.length : index;
+    };
+    return [...attributesByType.keys()].sort((a, b) => priority(a) - priority(b)).map<AttributeTypeConfig>(type => ({
+      type, style: keyFor(type) === 'color' ? 'color' : 'button',
+    }));
+  }, [attributesByType, keyFor]);
 
   const [selectedByType, setSelectedByType] = useState<Map<AttributeType, VariantOption | null>>(() => {
     const initial = new Map<AttributeType, VariantOption | null>();
@@ -199,26 +204,27 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
   }, [attributesByType, variants]);
 
   if (attributesByType.size === 0) return null;
-  const orderedTypes = ATTRIBUTE_CONFIGS
+  const orderedTypes = configs
     .map(config => config.type)
     .filter(type => attributesByType.has(type));
 
-  const selectedEntries = ATTRIBUTE_CONFIGS
+  const selectedEntries = configs
     .filter(config => attributesByType.has(config.type))
     .map(config => ({
-      label: t(config.translationKey),
+      type: config.type,
+      label: typeLabel(config.type),
       value: selectedByType.get(config.type)?.displayName ?? null,
     }))
     .filter(e => e.value);
 
   return (
     <>
-      {ATTRIBUTE_CONFIGS.map((config) => {
+      {configs.map((config) => {
         const options = attributesByType.get(config.type);
         if (!options || options.length === 0) return null;
 
         const selected = selectedByType.get(config.type) ?? null;
-        const label = t(config.translationKey);
+        const label = typeLabel(config.type);
 
         if (config.style === 'color') {
           return (
@@ -270,7 +276,7 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
                 <span className="text-sm text-ecommerce-text-secondary">{selected?.displayName}</span>
               </div>
               {/* Size Guide Button */}
-              {config.type === AttributeType.Size &&
+              {keyFor(config.type) === 'size' &&
                 (
                   <button
                     type='button'
@@ -321,9 +327,9 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
       {selectedEntries.length > 0 && (
         <div className="mt-3 px-3 py-2 rounded-lg bg-ecommerce-surface-hover/60 border border-ecommerce-border/40">
           {selectedEntries.map((entry, i) => (
-            <span key={entry.label}>
+            <span key={entry.type}>
               {i > 0 && <span className="text-xs text-ecommerce-text-muted mx-1">/</span>}
-              <span className="text-sm text-ecommerce-text-muted">{entry.label}: </span>
+              {entry.label && <span className="text-sm text-ecommerce-text-muted">{entry.label}: </span>}
               <span className="text-sm text-ecommerce-text-secondary font-bold">{entry.value}</span>
             </span>
           ))}

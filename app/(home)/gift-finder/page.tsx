@@ -25,15 +25,16 @@ import { useAuthStore } from '@(home)/_lib/store';
 import { cn } from '@(home)/_lib/utils';
 import { getHomeProductGridClassName } from '@(home)/_lib/product-grid-columns';
 import CONFIG from '@root/config';
-import AttributeType, { attributeTypeLabelKeys } from '@root/app/types/enums/AttributeType';
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { representativeAgeFromKey, ageToMonths } from '@(home)/_lib/age-range';
 import ResultStatusEnum from '@root/app/types/enums/ResultStatusEnum';
 
 const aiService = new AiService();
 
 export default function GiftFinderPage() {
+  const {byKey, label} = useAttributeTypes();
+  const ageType = byKey.get('agerange');
   const t = useTranslations('homepage.giftFinder');
-  const tAll = useTranslations();
   const locale = useLocale();
   const homePageService = useMemo(() => new HomePageService(), []);
   const { data: session } = useSession();
@@ -47,9 +48,10 @@ export default function GiftFinderPage() {
   const [resultData, setResultData] = useState<GiftFinderResponse | null>(null);
 
   const { data: ageRangeAttributes = [] } = useQuery({
-    queryKey: ['all-products-ageRange-attributes'],
+    queryKey: ['all-products-ageRange-attributes', ageType?.id],
+    enabled: !!ageType,
     queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.AgeRange]);
+      const result = await homePageService.getProductAttributesByType([ageType!.id]);
       return result.succeeded ? (result.data ?? []) : [];
     },
     staleTime: 60_000,
@@ -205,10 +207,9 @@ export default function GiftFinderPage() {
     );
   };
 
-  const ageEnumLabel = tAll(attributeTypeLabelKeys[AttributeType.AgeRange]);
-  const preferenceLabel = attributeTypeLabelKeys[growthAreaAttributes[0]?.attributeType];
-  const growthEnumLabel = preferenceLabel ? tAll(preferenceLabel) : t('relatedSkills').replace(/:$/, '');
-  const safetyEnumLabel = tAll(attributeTypeLabelKeys[AttributeType.FitAndCare]);
+  const ageLabel = ageType?.displayName;
+  const growthLabel = growthAreaAttributes.length ? label(growthAreaAttributes[0].attributeType) : '';
+  const safetyLabel = byKey.get('fitandcare')?.displayName;
 
   const resolvedResultAgeLabel = resultData?.criteria
     ? formatAgeLabel(resultData.criteria.ageRangeKey, resultData.criteria.ageRangeLabel)
@@ -274,7 +275,7 @@ export default function GiftFinderPage() {
               <div className="mt-6">
                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ecommerce-text-muted mb-2.5">
                   <Baby className="size-3.5 text-orange-500" />
-                  <span>{ageEnumLabel}</span>
+                  <span>{ageLabel}</span>
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {ageOptions.map((age) => {
@@ -303,7 +304,7 @@ export default function GiftFinderPage() {
                 <div className="mt-5">
                   <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ecommerce-text-muted mb-2.5">
                     <Sprout className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>{growthEnumLabel}</span>
+                    <span>{growthLabel}</span>
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {sortedGrowthAreaAttributes.map((attr) => {
@@ -473,7 +474,7 @@ export default function GiftFinderPage() {
                             >
                               <Baby className="size-3.5" />
                               <span>
-                                {ageEnumLabel}: {resolvedResultAgeLabel}
+                                {ageLabel}: {resolvedResultAgeLabel}
                               </span>
                             </Badge>
                           )}
@@ -489,7 +490,7 @@ export default function GiftFinderPage() {
                           <div className="flex flex-wrap items-center gap-1.5 pt-2">
                             <span className="inline-flex items-center gap-1 text-xs text-ecommerce-text-muted self-center me-1">
                               <Sprout className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span>{growthEnumLabel}:</span>
+                              <span>{growthLabel}:</span>
                             </span>
                             {(resultData.criteria.growthAreaAttributes?.length
                               ? resultData.criteria.growthAreaAttributes
@@ -515,12 +516,12 @@ export default function GiftFinderPage() {
                           </div>
                         )}
 
-                        {/* Safety Advisories (AttributeType.FitAndCare) */}
+                        {/* Safety Advisories */}
                         {(resultData.criteria?.safetyAdvisories?.length || 0) > 0 && (
                           <div className="flex items-center gap-2 text-xs text-amber-700 dark:text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-xl w-fit">
                             <ShieldAlert className="size-3.5 shrink-0" />
                             <span>
-                              {safetyEnumLabel}: {resultData.criteria.safetyAdvisories?.join('، ') || '-'}
+                              {safetyLabel}: {resultData.criteria.safetyAdvisories?.join('، ') || '-'}
                             </span>
                           </div>
                         )}

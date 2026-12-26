@@ -1,7 +1,9 @@
 'use client';
 
-import {useMemo, type ComponentType} from 'react';
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import {useTranslations} from 'next-intl';
+import {useMemo, type ComponentType} from 'react';
+
 import {
   Palette,
   Ruler,
@@ -20,7 +22,7 @@ import {
   type LucideProps,
 } from 'lucide-react';
 import {detailPriority, hiddenDetailTypes} from '../../../_lib/catalog-policy';
-import AttributeType, {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
+import AttributeType from '@root/app/types/enums/AttributeType';
 import type ProductAttributeDisplayModel from '../../../_types/Product/ProductAttributeDisplayModel';
 
 type LucideIcon = ComponentType<LucideProps>;
@@ -37,93 +39,91 @@ type AttributeVisual = {
   soft: string;
 };
 
-const ATTRIBUTE_VISUALS: Record<AttributeType, AttributeVisual> = {
-  [AttributeType.Color]: {
+const ATTRIBUTE_VISUALS: Record<string, AttributeVisual> = {
+  color: {
     icon: Palette,
     accent: '#E63946',
     soft: 'bg-[#E63946]/10 text-[#E63946] dark:bg-[#E63946]/20',
   },
-  [AttributeType.Size]: {
+  size: {
     icon: Ruler,
     accent: '#2563EB',
     soft: 'bg-primary/10 text-primary',
   },
-  [AttributeType.Weight]: {
+  weight: {
     icon: Scale,
     accent: '#64748B',
     soft: 'bg-slate-500/10 text-slate-600 dark:text-slate-300',
   },
-  [AttributeType.Length]: {
+  length: {
     icon: MoveHorizontal,
     accent: '#0EA5E9',
     soft: 'bg-sky-500/10 text-sky-600 dark:text-sky-300',
   },
-  [AttributeType.Width]: {
+  width: {
     icon: ArrowLeftRight,
     accent: '#06B6D4',
     soft: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300',
   },
-  [AttributeType.Height]: {
+  height: {
     icon: MoveVertical,
     accent: '#8B5CF6',
     soft: 'bg-violet-500/10 text-violet-600 dark:text-violet-300',
   },
-  [AttributeType.Material]: {
+  material: {
     icon: Layers,
     accent: '#A16207',
     soft: 'bg-amber-700/10 text-amber-800 dark:text-amber-200',
   },
-  [AttributeType.Style]: {
+  style: {
     icon: Shapes,
     accent: '#EC4899',
     soft: 'bg-pink-500/10 text-pink-600',
   },
-  [AttributeType.Pattern]: {
+  pattern: {
     icon: Shapes,
     accent: '#DB2777',
     soft: 'bg-pink-500/10 text-pink-600 dark:text-pink-300',
   },
-  [AttributeType.Brand]: {
+  brand: {
     icon: Award,
     accent: '#F59E0B',
     soft: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
   },
-  [AttributeType.Model]: {
+  model: {
     icon: Box,
     accent: '#475569',
     soft: 'bg-slate-500/10 text-slate-600 dark:text-slate-300',
   },
-  [AttributeType.AgeRange]: {
+  agerange: {
     icon: Baby,
     accent: '#F97316',
     soft: 'bg-orange-500/10 text-orange-600 dark:text-orange-300',
   },
-  [AttributeType.Occasion]: {
+  occasion: {
     icon: CalendarDays,
     accent: '#7C3AED',
     soft: 'bg-violet-500/10 text-violet-600 dark:text-violet-300',
   },
-  [AttributeType.Gender]: {
+  gender: {
     icon: Shirt,
     accent: '#10B981',
     soft: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300',
   },
-  [AttributeType.FitAndCare]: {
+  fitandcare: {
     icon: ShieldAlert,
     accent: '#DC2626',
     soft: 'bg-red-500/15 text-red-700 dark:text-red-300',
   },
 };
 
-function attributeLabelKey(type: AttributeType): string | undefined {
-  return attributeTypeLabelKeys[type];
-}
 
-function groupProductAttributes(attributes: ProductAttributeDisplayModel[] | undefined) {
+
+function groupProductAttributes(keyFor: (id: number) => string, attributes: ProductAttributeDisplayModel[] | undefined) {
   const grouped = new Map<AttributeType, ProductAttributeDisplayModel[]>();
 
   for (const attribute of attributes ?? []) {
-    if (hiddenDetailTypes.has(attribute.attributeType)) continue;
+    if (hiddenDetailTypes.has(keyFor(attribute.attributeType))) continue;
     const items = grouped.get(attribute.attributeType) ?? [];
     items.push(attribute);
     grouped.set(attribute.attributeType, items);
@@ -132,8 +132,8 @@ function groupProductAttributes(attributes: ProductAttributeDisplayModel[] | und
   return Array.from(grouped.entries())
     .map(([type, items]) => ({
       type,
-      labelKey: attributeLabelKey(type),
-      visual: ATTRIBUTE_VISUALS[type] ?? ATTRIBUTE_VISUALS[AttributeType.Model],
+
+      visual: Object.hasOwn(ATTRIBUTE_VISUALS, keyFor(type)) ? ATTRIBUTE_VISUALS[keyFor(type)] : ATTRIBUTE_VISUALS.model,
       items: [...items].sort((a, b) => {
         const byOrder = (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
         if (byOrder !== 0) return byOrder;
@@ -143,8 +143,8 @@ function groupProductAttributes(attributes: ProductAttributeDisplayModel[] | und
       }),
     }))
     .sort((a, b) => {
-      const aIndex = ATTRIBUTE_ORDER_INDEX.get(a.type) ?? Number.MAX_SAFE_INTEGER;
-      const bIndex = ATTRIBUTE_ORDER_INDEX.get(b.type) ?? Number.MAX_SAFE_INTEGER;
+      const aIndex = ATTRIBUTE_ORDER_INDEX.get(keyFor(a.type)) ?? Number.MAX_SAFE_INTEGER;
+      const bIndex = ATTRIBUTE_ORDER_INDEX.get(keyFor(b.type)) ?? Number.MAX_SAFE_INTEGER;
       return aIndex - bIndex;
     });
 }
@@ -160,9 +160,10 @@ export default function ProductAttributes({
   compact = false,
 }: Readonly<ProductAttributesProps>) {
   const t = useTranslations();
+  const {label: typeLabel, keyFor} = useAttributeTypes();
   const attributeGroups = useMemo(
-    () => groupProductAttributes(attributes),
-    [attributes],
+    () => groupProductAttributes(keyFor, attributes),
+    [attributes, keyFor],
   );
 
   if (attributeGroups.length === 0) return null;
@@ -203,7 +204,7 @@ export default function ProductAttributes({
 
                 <div className="min-w-0 flex-1 space-y-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-ecommerce-text-muted">
-                    {group.labelKey ? t(group.labelKey) : ''}
+                    {typeLabel(group.type)}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.items.map((attribute) => (

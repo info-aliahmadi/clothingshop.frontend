@@ -1,3 +1,4 @@
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import {useEffect, useMemo, useState} from 'react';
 import {
   Box,
@@ -12,7 +13,6 @@ import {
   useTheme,
 } from '@mui/material';
 import {useSession} from 'next-auth/react';
-import {useTranslations} from 'next-intl';
 import ProductAttributeService from '@dashboard/(ecommerce)/_service/ProductAttributeService';
 import ProductAttributeModel from '@dashboard/(ecommerce)/_types/Product/ProductAttributeModel';
 import AttributeType from '@root/app/types/enums/AttributeType';
@@ -31,23 +31,7 @@ interface SelectProductAttributeProps {
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
 
-const attributeTypeNameMap: Record<AttributeType, string> = {
-  [AttributeType.Color]: 'Color',
-  [AttributeType.Size]: 'Size',
-  [AttributeType.Weight]: 'Weight',
-  [AttributeType.Length]: 'Length',
-  [AttributeType.Width]: 'Width',
-  [AttributeType.Height]: 'Height',
-  [AttributeType.Material]: 'Material',
-  [AttributeType.Style]: 'Style',
-  [AttributeType.Pattern]: 'Pattern',
-  [AttributeType.Brand]: 'Brand',
-  [AttributeType.Model]: 'Model',
-  [AttributeType.AgeRange]: 'AgeRange',
-  [AttributeType.Occasion]: 'Occasion',
-  [AttributeType.Gender]: 'Gender',
-  [AttributeType.FitAndCare]: 'FitAndCare',
-};
+
 
 export default function SelectProductAttribute({
   defaultValues,
@@ -60,7 +44,7 @@ export default function SelectProductAttribute({
   disabled,
 }: Readonly<SelectProductAttributeProps>) {
   const theme = useTheme();
-  const t = useTranslations('fields.productAttribute.attributeTypes');
+
   const {data: session} = useSession();
   const jwt = session?.accessToken;
 
@@ -95,10 +79,7 @@ export default function SelectProductAttribute({
     return Array.from(groups.entries()).sort(([a], [b]) => a - b);
   }, [options]);
 
-  const getAttributeTypeLabel = (type: AttributeType) => {
-    const key = attributeTypeNameMap[type];
-    return key ? t(key) : `Unknown Type (${type})`;
-  };
+  const {label: getAttributeTypeLabel} = useAttributeTypes();
 
   const getStyles = (value: string, selectedValues: string[], currentTheme: Theme): React.CSSProperties => {
     return {

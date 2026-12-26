@@ -1,13 +1,7 @@
-import AttributeType from '@root/app/types/enums/AttributeType';
 import type ProductAttributeDisplayModel from '../_types/Product/ProductAttributeDisplayModel';
 
-// Names are deployment settings. Numeric IDs belong to the API contract.
-export function attributeTypes(value: string): AttributeType[] {
-  const types = value.split(',').map(name => name.trim()).filter(Boolean).map(name => {
-    const type = AttributeType[name as keyof typeof AttributeType];
-    if (typeof type !== 'number') throw new Error('Unknown catalog attribute: ' + name);
-    return type;
-  });
+export function attributeTypes(value: string): string[] {
+  const types = value.split(',').map(key => key.trim().toLowerCase()).filter(Boolean);
   return [...new Set(types)];
 }
 
@@ -28,22 +22,20 @@ export const detailPriority = attributeTypes(
 export const hiddenDetailTypes = new Set(
   attributeTypes(process.env.NEXT_PUBLIC_DETAIL_HIDDEN ?? 'Style'),
 );
-const variantPriority = attributeTypes(
+export const variantTypes = attributeTypes(
   process.env.NEXT_PUBLIC_VARIANT_TYPES ??
     'Color,Size,Weight,Length,Width,Height,Material,Pattern,Brand,Model,AgeRange,Occasion,Gender',
 );
 
-export function catalogGroups(attributes: ProductAttributeDisplayModel[]) {
-  return filterTypes.flatMap(type => {
+export function catalogGroups(
+  attributes: ProductAttributeDisplayModel[],
+  definitions: readonly {id: number; key: string; filterable: boolean}[] = [],
+) {
+  const byKey = new Map(definitions.map(type => [type.key, type.id]));
+  const configured = filterTypes.map(key => byKey.get(key)).filter(id => id !== undefined);
+  const visible = [...new Set([...configured, ...definitions.filter(type => type.filterable).map(type => type.id)])];
+  return visible.flatMap(type => {
     const items = attributes.filter(item => item.attributeType === type);
     return items.length ? [{type, items, section: 'attribute-' + type}] : [];
   });
 }
-
-// A store may change display order, but every SKU dimension must stay selectable.
-export const variantTypes = [...new Set([
-  ...variantPriority,
-  ...Object.values(AttributeType).filter((value): value is AttributeType =>
-    typeof value === 'number' && value !== AttributeType.FitAndCare && value !== AttributeType.Style
-  ),
-])];

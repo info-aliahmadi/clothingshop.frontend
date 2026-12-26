@@ -1,7 +1,8 @@
+import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import React from 'react';
-import { FormControl, InputLabel } from '@mui/material';
-import EnumDropdown from '@dashboard/_components/EnumDropdown';
-import AttributeTypes, { attributeTypeLabelKeys } from '@root/app/types/enums/AttributeType';
+import { FormControl, InputLabel, Select, MenuItem } from '@mui/material';
+
+import AttributeTypes from '@root/app/types/enums/AttributeType';
 
 interface SelectAttributeTypeProps {
   defaultValue?: AttributeTypes | null;
@@ -23,21 +24,22 @@ const SelectAttributeType: React.FC<SelectAttributeTypeProps> = ({
   showNoneOption = false,
 }) => {
 
-  const handleChange = (newValue: AttributeTypes | null) => {
-    setFieldValue(name, newValue);
-  };
+  const {types, label: typeLabel} = useAttributeTypes();
+  const ids = types.map(type => type.id);
 
   return (
     <FormControl error={error} key={name} fullWidth>
       <InputLabel id={`${name}-label`}>{label}</InputLabel>
-      <EnumDropdown
+      <Select
+        labelId={name + '-label'}
+        label={label}
         disabled={disabled}
-        defaultValue={defaultValue ?? undefined}
-        customLabelKeys={attributeTypeLabelKeys}
-        onChange={handleChange}
-        showNoneOption={showNoneOption}
-        noneOptionLabel="-"
-      />
+        value={defaultValue != null && ids.includes(defaultValue) ? defaultValue : ''}
+        onChange={event => setFieldValue(name, String(event.target.value) === '' ? null : Number(event.target.value))}
+      >
+        {showNoneOption && <MenuItem value="">—</MenuItem>}
+        {ids.map(id => <MenuItem key={id} value={id}>{typeLabel(id)}</MenuItem>)}
+      </Select>
     </FormControl>
   );
 };

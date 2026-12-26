@@ -4,7 +4,7 @@ import DeliveryDateType from "@root/app/types/enums/DeliveryDateType";
 import CurrencyTypes from "@root/app/types/enums/CurrencyTypes";
 import MeasureType from "@root/app/types/enums/MeasureType";
 import CategoryDisplayModel from "./CategoryDisplayModel";
-import AttributeType, { attributeTypeLabelKeys } from "@root/app/types/enums/AttributeType";
+import type AttributeType from "@root/app/types/enums/AttributeType";
 import ProductAttributeDisplayModel from "./ProductAttributeDisplayModel";
 import ProductVariantDisplayModel from "./ProductVariantDisplayModel";
 import { getAvailableStock } from "./InventoryDisplayModel";
@@ -320,7 +320,7 @@ export function getProductPricing(variants: ProductVariantDisplayModel[]): Produ
   };
 }
 
-export function getVariantSummary(variants: ProductVariantDisplayModel[]): Array<{ attributeType: AttributeType; count: number; translationKey: string }> {
+export function getVariantSummary(variants: ProductVariantDisplayModel[]): Array<{ attributeType: AttributeType; count: number }> {
   if (!variants || variants.length === 0) return [];
   const typeMap = new Map<AttributeType, Set<string>>();
   for (const variant of variants) {
@@ -335,6 +335,5 @@ export function getVariantSummary(variants: ProductVariantDisplayModel[]): Array
     .map(([attributeType, keys]) => ({
       attributeType,
       count: keys.size,
-      translationKey: attributeTypeLabelKeys[attributeType] || attributeType.toString(),
     }));
 }
