@@ -1,0 +1,112 @@
+.date-error * {
+  border-color: #e63341 !important;
+  color: #e63341 !important;
+}
+
+.select-error * {
+  border-color: #e63341 !important;
+  color: #e63341 !important;
+}
+
+.MuiOutlinedvid-notchedOutline {
+  border: solid 1px #72727245 !important;
+  border-radius: 5px !important;
+  padding: 15px 15px !important;
+}
+
+.select-margin fieldset {
+  top: 0 !important;
+}
+
+.select-margin fieldset legend {
+  display: none !important;
+}
+
+/*
+  Scrollbar chrome lives in app/dashboard/_theme/scrollbarStyles.ts
+  (GlobalStyles) so light/dark + primary hover stay theme-aware.
+*/
+
+.MuiAutocomplete-root .MuiInputBase-root {
+  min-height: 41px;
+}
+
+.MuiFormLabel-root {
+  overflow: visible !important
+}
+
+.material-grid-container table td {
+  flex-direction: row;
+}
+
+/*
+  MRT places the RTL resize handle with `left`, but stylis-plugin-rtl flips it to `right`.
+  Undo that flip so the handle stays on the visual start edge (left) in RTL.
+*/
+.material-grid-container.rtl-direction .Mui-TableHeadCell-ResizeHandle-Wrapper {
+  right: auto !important;
+  left: 0 !important;
+  direction: ltr;
+  text-align: initial;
+}
+
+.material-grid-container.rtl-direction .Mui-TableHeadCell-ResizeHandle-Wrapper * {
+  direction: ltr;
+  text-align: initial;
+}
+
+.ltr-direction,.ltr-direction * {
+  direction: ltr;
+  text-align: left;
+}
+
+.rtl-direction,.rtl-direction * {
+  direction: rtl;
+  text-align: right;
+}
+
+
+.MuiCollapse-root {
+  width: 100%;
+}
+
+.light.material-grid-container .MuiTableBody-root tr {
+  background-color: #fff !important;
+}
+
+.light.material-grid-container .MuiTableBody-root tbody tr {
+  color: #111827 !important;
+}
+
+.light.material-grid-container .MuiTableHead-root * {
+  color: #6b7280 !important
+}
+
+.dark.material-grid-container .MuiTableBody-root tbody tr {
+  color: #f3f4f6 !important;
+}
+.dark.material-grid-container .MuiTableHead-root * {
+  color: #d1d5db !important
+}
+.dark.material-grid-container>.MuiPaper-root>div:last-child{
+outline: 1px solid #374151;
+}
+.dark.material-grid-container>.MuiPaper-root>div,
+.dark.material-grid-container>.MuiPaper-root>.MuiTableContainer-root>table>thead>tr {
+  background-color: #374151 !important;
+}
+.dark.material-grid-container>.MuiPaper-root>.MuiTableContainer-root>table>tbody tr {
+  outline: 1px solid #374151 !important;
+}
+
+.dark.material-grid-container>.MuiPaper-root>.MuiTableContainer-root table tbody td,
+.dark.material-grid-container>.MuiPaper-root>.MuiTableContainer-root table tbody th {
+border-color: #374151 !important;
+}
+
+.dark.material-grid-container .MuiDivider-root{
+  border-color: #d1d5db36 !important;
+}
+.dark.material-grid-container .MuiDivider-root:hover{
+  border-color: #d1d5dbf3 !important;
+}

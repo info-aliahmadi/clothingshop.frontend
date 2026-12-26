@@ -1,0 +1,82 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { ProductCard } from './product-card';
+import ProductListCard from './product-list';
+import { ArrowRight, Sparkles } from 'lucide-react';
+import { Button } from '../ui/button';
+import { motion } from 'framer-motion';
+import { useTranslations } from 'next-intl';
+import HomePageService from '../../_services/HomePageService';
+import ProductDisplayModel from '../../_types/Product/ProductDisplayModel';
+import {getHomeProductGridClassName} from '../../_lib/product-grid-columns';
+import CONFIG from '@root/config';
+
+function ProductCardWrapper({ product, index }: Readonly<{ product: ProductDisplayModel, index: number }>) {
+  return (
+    <ProductCard
+      product={product}
+      index={index}
+    />
+  );
+}
+
+export function FeaturedProducts() {
+  const t = useTranslations();
+  const { data: featuredProduct } = useQuery({
+    queryKey: ['products', 'featured'],
+    queryFn: async () => {
+      const service = new HomePageService();
+      const result = await service.getFeaturedProducts();
+      const data = result.succeeded ? result.data : undefined;
+      return data;
+    }
+  });
+
+  const featured = featuredProduct?.items;
+  if (featured?.length === 0) return null;
+
+  return (
+    <section className="py-12 sm:py-16 bg-white dark:bg-ecommerce-surface relative overflow-hidden">
+      {/* Subtle background decoration */}
+      <div className="absolute top-0 right-0 w-96 h-96 bg-ecommerce-amber/[0.02] rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-ecommerce-red/[0.02] rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+        <div className="flex items-center justify-center mb-10">
+          <div className="text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ecommerce-amber/10 text-ecommerce-amber text-xs font-semibold uppercase tracking-widest mb-3"
+            >
+              <Sparkles size={12} />
+              {t('homepage.featuredProducts.handpicked')}
+            </motion.div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-ecommerce-text-primary tracking-tight">{t('homepage.featuredProducts.title')}</h2>
+            <p className="text-sm text-ecommerce-text-muted mt-1">{t('homepage.featuredProducts.subtitle')}</p>
+            {/* Decorative dot divider */}
+            <div className="mt-4 flex items-center justify-center gap-2">
+              <div className="h-px w-8 bg-ecommerce-border" />
+              <div className="h-1.5 w-1.5 rounded-full bg-ecommerce-amber" />
+              <div className="h-px w-8 bg-ecommerce-border" />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:hidden">
+          {featured?.map((product, index) => (
+            <ProductListCard index={index} key={"mobile-pro" + product.id} product={product} />
+          ))}
+        </div>
+
+        <div className={`hidden ${getHomeProductGridClassName(CONFIG.HOME_PRODUCT_GRID_COLUMNS, 'sm:grid')}`}>
+          {featured?.map((product, index) => (
+            <ProductCardWrapper index={index} key={"pro" + product.id} product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

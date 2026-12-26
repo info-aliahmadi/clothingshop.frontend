@@ -1,0 +1,72 @@
+'use client';
+
+import { HeroSection } from './_components/ecommerce/hero';
+import { BrandMarquee } from './_components/ecommerce/brand-marquee';
+import { FeaturedCategories } from './_components/ecommerce/featured-categories';
+import { FeaturedProducts } from './_components/ecommerce/featured-products';
+import { DealsSection } from './_components/ecommerce/deals-section';
+import { TestimonialsSection } from './_components/ecommerce/testimonials';
+import { RecentlyViewed } from './_components/ecommerce/recently-viewed';
+import { ProductGrid } from './_components/ecommerce/product-grid';
+import { NewsletterSection } from './_components/ecommerce/newsletter';
+import { InstagramFeedSection } from './_components/ecommerce/instagram-feed';
+import { BlogShowcaseSection } from './_components/ecommerce/blog-showcase';
+import { Footer } from './_components/ecommerce/footer';
+import { WaveDivider } from './_components/ecommerce/wave-divider';
+import { ScrollProgress } from './_components/ecommerce/scroll-progress';
+import { WelcomeToast } from './_components/ecommerce/welcome-toast';
+import { TrustSection } from './_components/ecommerce/trust-section';
+import { TrendingCarousel } from './_components/ecommerce/trending-carousel';
+import { DealTicker } from './_components/ecommerce/deal-ticker';
+import { ShopTheLook } from './_components/ecommerce/shop-the-look';
+import { ImageComparison } from './_components/ecommerce/image-comparison';
+import { ProductBundles } from './_components/ecommerce/product-bundles';
+import { StockAlert } from './_components/ecommerce/stock-alert';
+import { ProductQuickStats } from './_components/ecommerce/product-quick-stats';
+import { useScrollReveal } from './_hooks/use-scroll-reveal';
+import { Header } from './_components/ecommerce/header';
+
+/* ─── Home page ─────────────────────────────────────────────── */
+export default function HomePage() {
+  const scrollRef = useScrollReveal();
+  return (
+    <>
+      <Header />
+      <div className="min-h-screen flex flex-col pb-20 lg:pb-0" ref={scrollRef}>
+        <ScrollProgress />
+        {/* <WelcomeToast /> */}
+        {/* <StickyCategoryNav /> */}
+        <main className="flex-1">
+          <HeroSection />
+          <WaveDivider variant="subtle" color="#E63946" />
+          <BrandMarquee />
+          {/* <CategoryNavSentinel /> */}
+          <FeaturedCategories />
+          <WaveDivider variant="gradient" color="#6A5ACD" />
+          {/* <WaveDivider variant="gradient" color="#6A5ACD"  flip={true} /> */}
+          {/* <ImageComparison /> */}
+          <FeaturedProducts />
+          <TrendingCarousel />
+          <ShopTheLook />
+          <ProductBundles />
+          <DealsSection />
+          <DealTicker />
+          <WaveDivider variant="subtle" flip color="#20B2AA" />
+          {/* <TestimonialsSection /> */}
+          <WaveDivider variant="gradient" flip color="#FF69B4" />
+          <TrustSection />
+          <RecentlyViewed />
+          <WaveDivider variant="default" color="#FFC107" />
+          <ProductGrid />
+          <BlogShowcaseSection />
+          <NewsletterSection />
+          <InstagramFeedSection />
+        </main>
+        <StockAlert />
+        {/* <ProductQuickStats /> */}
+        {/* <ProductCatalog /> */}
+      </div>
+      <Footer />
+    </>
+  );
+}

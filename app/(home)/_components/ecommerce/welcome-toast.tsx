@@ -1,0 +1,39 @@
+'use client';
+
+import { useEffect, useSyncExternalStore } from 'react';
+import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
+import CONFIG from '@root/config';
+
+function useMounted() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
+
+export function WelcomeToast() {
+  const t = useTranslations();
+  const mounted = useMounted();
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    const timer = setTimeout(() => {
+      const welcomedKey = `${CONFIG.APP_NAME}-welcomed`;
+      const welcomed = localStorage.getItem(welcomedKey);
+      if (!welcomed) {
+        toast(t('homepage.welcome.title'), {
+          description: t('homepage.welcome.message'),
+          duration: 6000,
+        });
+        localStorage.setItem(welcomedKey, 'true');
+      }
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [mounted]);
+
+  return null;
+}

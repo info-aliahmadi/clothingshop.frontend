@@ -1,0 +1,206 @@
+'use client';
+import { useRef, useState } from 'react';
+
+// material-ui
+import { useTheme } from '@mui/material/styles';
+import {
+  Avatar,
+  Box,
+  ButtonBase,
+  CardContent,
+  ClickAwayListener,
+  IconButton,
+  Paper,
+  Popper,
+  Stack,
+  Tab,
+  Tabs,
+  Typography
+} from '@mui/material';
+import Grid from '@mui/material/Grid';
+// project import
+import ProfileTab from './ProfileTab';
+import SettingTab from './SettingTab';
+import { signOut, useSession } from "next-auth/react"
+
+// assets
+import { LogoutOutlined, SettingOutlined, UserOutlined } from '@ant-design/icons';
+import CONFIG from '@root/config';
+import Transitions from '@dashboard/_components/@extended/Transitions';
+import MainCard from '@dashboard/_components/MainCard';
+import { useTranslations } from 'next-intl';
+interface TabPanelProps {
+  children?: React.ReactNode;
+  index: number;
+  value: number;
+  dir: 'ltr' | 'rtl'
+}
+// tab panel wrapper
+function TabPanel(props: Readonly<TabPanelProps>) {
+  const { children, value, index, dir, ...other } = props;
+  return (
+    <div role="tabpanel" hidden={value !== index} id={`profile-tabpanel-${index}`} aria-labelledby={`profile-tab-${index}`}{...other} style={{ direction: dir }}>
+      {value === index && <Box >{children}</Box>}
+    </div>
+  );
+}
+
+function a11yProps(index: number) {
+  return {
+    id: `profile-tab-${index}`,
+    'aria-controls': `profile-tabpanel-${index}`
+  };
+}
+
+// ==============================|| HEADER CONTENT - PROFILE ||============================== //
+
+const Profile = ({ compact = false }: { compact?: boolean }) => {
+  const theme = useTheme();
+  const t = useTranslations("");
+
+  const { data: session } = useSession();
+
+  const user = session?.user;
+  const avatar = user?.avatar ? CONFIG.AVATAR_BASEPATH + user?.avatar : '/images/users/anonymous.png';
+
+  const anchorRef = useRef<HTMLButtonElement | null>(null);
+  const [open, setOpen] = useState(false);
+  const handleToggle = () => {
+    setOpen((prevOpen) => !prevOpen);
+  };
+
+  const handleClose = (event: any) => {
+    if (anchorRef.current?.contains(event.target)) {
+      return;
+    }
+    setOpen(false);
+  };
+
+  const [value, setValue] = useState(0);
+
+  const handleChange = (event: any, newValue: any) => {
+    setValue(newValue);
+  };
+
+  return (
+    <Box sx={{ flexShrink: 0, ml: compact ? 0 : 0.75 }}>
+
+      <ButtonBase
+        sx={{
+          p: compact ? 0 : 0.25,
+          borderRadius: compact ? '50%' : 1,
+          '&:hover': { bgcolor: compact ? 'transparent' : 'primary.main' }
+        }}
+        aria-label="open profile"
+        ref={anchorRef}
+        aria-controls={open ? 'profile-grow' : undefined}
+        aria-haspopup="true"
+        onClick={handleToggle}
+      >
+        <Stack direction="row" spacing={compact ? 0 : 2} sx={{ alignItems: "center", p: compact ? 0 : 0.5 }}>
+          <Avatar alt="" src={avatar} sx={{ width: compact ? 34 : 32, height: compact ? 34 : 32 }} />
+          {!compact && <Typography variant="subtitle1">{user?.name}</Typography>}
+        </Stack>
+      </ButtonBase>
+      <Popper
+        placement="bottom-end"
+        open={open}
+        anchorEl={anchorRef.current}
+        role={undefined}
+        transition
+        disablePortal
+        style={{zIndex: theme.zIndex.modal + 1}}
+        popperOptions={{
+          modifiers: [
+            {
+              name: 'offset',
+              options: {
+                offset: [0, 9]
+              }
+            }
+          ]
+        }}
+      >
+        {({ TransitionProps }) => (
+          <Transitions type="fade" in={open} position="bottom" {...TransitionProps} others={{}}>
+            {open && (
+              <Paper
+                sx={{
+                  boxShadow: theme.shadows[15],
+                  width: { xs: 'calc(100vw - 24px)', sm: 290 },
+                  minWidth: 0,
+                  maxWidth: { xs: 'calc(100vw - 24px)', sm: 290 }
+                }}
+              >
+                <ClickAwayListener onClickAway={handleClose}>
+                  <MainCard elevation={0} border={false} content={false}>
+                    <CardContent sx={{ px: 2.5, pt: 3 }}>
+                      <Grid container sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                        <Grid >
+                          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
+                            <Avatar alt="" src={avatar} sx={{ width: 32, height: 32 }} />
+                            <Stack>
+                              <Typography variant="h6">{user?.userName}</Typography>
+                              <Typography variant="body2" color="textSecondary">
+                                {user?.email}
+                              </Typography>
+                            </Stack>
+                          </Stack>
+                        </Grid>
+                        <Grid>
+                          <IconButton size="large" color="secondary" onClick={() => signOut()}>
+                            <LogoutOutlined />
+                          </IconButton>
+                        </Grid>
+                      </Grid>
+                    </CardContent>
+                    {open && (
+                      <>
+                        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                          <Tabs variant="fullWidth" value={value} onChange={handleChange} aria-label="profile tabs">
+                            <Tab
+                              sx={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                textTransform: 'capitalize'
+                              }}
+                              icon={<UserOutlined style={{ marginBottom: 0, marginRight: '10px' }} />}
+                              label={t('navigation.profile')}
+                              {...a11yProps(0)}
+                            />
+                            <Tab
+                              sx={{
+                                display: 'flex',
+                                flexDirection: 'row',
+                                justifyContent: 'center',
+                                alignItems: 'center',
+                                textTransform: 'capitalize'
+                              }}
+                              icon={<SettingOutlined style={{ marginBottom: 0, marginRight: '10px' }} />}
+                              label={t('navigation.accountSettings')}
+                              {...a11yProps(1)}
+                            />
+                          </Tabs>
+                        </Box>
+                        <TabPanel value={value} index={0} dir={theme.direction}>
+                          <ProfileTab handleLogout={() => signOut()} />
+                        </TabPanel>
+                        <TabPanel value={value} index={1} dir={theme.direction}>
+                          <SettingTab />
+                        </TabPanel>
+                      </>
+                    )}
+                  </MainCard>
+                </ClickAwayListener>
+              </Paper>
+            )}
+          </Transitions>
+        )}
+      </Popper>
+    </Box>
+  );
+};
+
+export default Profile;

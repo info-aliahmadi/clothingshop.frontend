@@ -1,0 +1,86 @@
+import { useState } from 'react';
+import { Button, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
+import Dialog from '@dashboard/_components/ResponsiveDialog';
+import IconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
+import { useTranslations } from 'next-intl';
+import Notify from '@dashboard/_components/@extended/Notify';
+import { useSession } from 'next-auth/react';
+import OrderService from '../../_service/OrderService';
+import OrderModel from '../../_types/Order/OrderModel';
+import { MRT_Row } from 'material-react-table';
+
+export default function RemoveOrder({
+  row,
+  open,
+  setOpen,
+  refetch
+}: {
+  row: MRT_Row<OrderModel> | undefined;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  refetch: () => void;
+}) {
+  const t = useTranslations('');
+  const [notify, setNotify] = useState<NotifyProps>({ open: false });
+  const { data: session } = useSession();
+  const service = new OrderService(session?.accessToken ?? '');
+  const [disableBtn, setDisableBtn] = useState(false);
+
+  const onClose = () => setOpen(false);
+
+  const handleSubmit = () => {
+    setDisableBtn(true);
+    const orderId = row?.original.id;
+    orderId &&
+      service
+        .removeOrder(orderId)
+        .then((result) => {
+          if (result.succeeded !== true) {
+            setNotify({
+              open: true,
+              type: 'error',
+              description:
+                result.errors?.map((x) => x.description).filter(Boolean).join('\n') ||
+                result.message ||
+                t('notification.error-description')
+            });
+            return;
+          }
+          onClose();
+          setNotify({ open: true });
+          refetch();
+        })
+        .catch((error) => {
+          setNotify({ open: true, type: 'error', description: error?.message || error });
+        })
+        .finally(() => setDisableBtn(false));
+  };
+
+  return (
+    <>
+      <Notify notify={notify} setNotify={setNotify} />
+      <Dialog open={open} onClose={onClose}>
+        <DialogTitle>
+          <Typography variant="caption" sx={{ fontSize: 17, fontWeight: 600 }}>
+            {t('buttons.order.remove')}
+          </Typography>
+          <IconButton aria-label="close" onClick={onClose} sx={{ position: 'absolute', right: 8, top: 8 }}>
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant="caption" sx={{ fontSize: 15 }}>
+            {t('dialog.delete.description')}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ p: '1.25rem' }}>
+          <Button onClick={onClose}>{t('buttons.cancel')}</Button>
+          <Button disabled={disableBtn} onClick={handleSubmit} variant="contained" color="error">
+            {t('buttons.remove')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

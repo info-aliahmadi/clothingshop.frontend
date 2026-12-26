@@ -1,0 +1,19 @@
+'use client'
+import SlideshowDataGrid from '@dashboard/(cms)/_components/Slideshow/SlideshowDataGrid';
+import { Grid, Typography } from '@mui/material';
+import { useTranslations } from 'next-intl';
+
+function SlideshowList() {
+  const t = useTranslations("");
+  return (
+      <Grid container direction="row" sx={{ justifyContent: "center", alignItems: "flex-start" }}>
+        <Grid container spacing={3} size={12} >
+          <Grid size={12}>
+            <SlideshowDataGrid />
+          </Grid>
+        </Grid>
+      </Grid>
+  );
+}
+
+export default SlideshowList;

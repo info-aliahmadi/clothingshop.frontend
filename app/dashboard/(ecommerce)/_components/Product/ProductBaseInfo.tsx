@@ -1,0 +1,500 @@
+'use client'
+import React, { useMemo } from 'react';
+import { Avatar, Chip, FormHelperText, Grid, InputLabel, TextField, Stack } from '@mui/material';
+import { EventNote } from '@mui/icons-material';
+// assets
+import { useLocale, useTranslations } from 'next-intl';
+import { useSession } from 'next-auth/react';
+import CONFIG from '@root/config';
+import ImageUpload from '@dashboard/_components/FileUpload/ImageUpload';
+import DateTimeInput from '@dashboard/_components/DateTime/DateTimeInput';
+import SelectDeliveryDate from '../DeliveryDate/SelectDeliveryDate';
+import SelectTaxCategory from '../TaxCategory/SelectTaxCategory';
+import SelectCategory from '../Category/SelectCategory';
+import SelectManufacturer from '../Manufacturer/SelectManufacturer';
+import Editor from '@root/app/dashboard/_components/Editor/Editor';
+import ProductsAutoComplete from './SelectProduct';
+import ProductModel from '../../_types/Product/ProductModel';
+import ProductsService from '../../_service/ProductService';
+import AiFormatDescriptionDialog from './AiFormatDescriptionDialog';
+import AiProductImageDialog from './AiProductImageDialog';
+import SelectProductTag from '../ProductTag/SelectProductTag';
+import SelectProductAttribute from '../ProductAttribute/SelectProductAttribute';
+import { Locale } from '@root/locales/Language';
+import { DateTimeViewer } from '@root/utils/DateViewer';
+import SelectCurrency from '../Currency/SelectCurrency';
+import SelectMeasureType from '../MeasureType/SelectMeasureType';
+
+export default function ProductBaseInfo({
+  operation,
+  values,
+  handleBlur,
+  handleChange,
+  setFieldValue,
+  errors,
+  productService,
+  setNotify,
+  persistedPreviewId,
+  persistedGalleryIds
+}:
+  Readonly<{
+    operation: string,
+    values: ProductModel,
+    handleBlur: (event: React.FocusEvent<HTMLInputElement>) => void,
+    handleChange: (event: React.ChangeEvent<HTMLInputElement>) => void,
+    setFieldValue: (field: string, value: any) => void,
+    errors: any,
+    productService?: ProductsService,
+    setNotify?: (notify: any) => void,
+    persistedPreviewId?: number | null,
+    persistedGalleryIds?: number[]
+  }>) {
+  const t = useTranslations("");
+  let language = useLocale() as Locale;
+  const { data: session } = useSession();
+
+  const service = useMemo(() => {
+    return productService ?? new ProductsService(session?.accessToken ?? '');
+  }, [productService, session?.accessToken]);
+
+  const fieldsName = 'fields.product.';
+
+  return (
+    <Grid container columnSpacing={3} sx={{ alignItems: "flex-start" }} >
+      <Grid container spacing={2} size={{ xs: 12, sm: 12, md: 12, lg: 8, xl: 8 }}>
+        <Grid size={{ xs: 12, sm: 12, md: 9, lg: 9, xl: 9 }} spacing={1}>
+          <Stack>
+            <TextField
+              id="name"
+              type="text"
+              value={values?.name || ''}
+              label={t(fieldsName + 'name')}
+              name="name"
+              onBlur={handleBlur}
+              onChange={handleChange}
+              fullWidth
+              error={Boolean(errors.name)}
+            />
+            {errors.name && (
+              <FormHelperText error id="helper-text">
+                {errors.name}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 3, lg: 3, xl: 3 }}>
+          <Stack>
+            <TextField
+              id="sku"
+              type="text"
+              value={values?.sku || ''}
+              label={t(fieldsName + 'sku')}
+              name="sku"
+              onBlur={handleBlur}
+              onChange={handleChange}
+              fullWidth
+              error={Boolean(errors.sku)}
+            />
+            {errors.sku && (
+              <FormHelperText error id="helper-text">
+                {errors.sku}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Stack>
+            <TextField
+              id="slug"
+              type="text"
+              value={values?.slug || ''}
+              label={t(fieldsName + 'slug')}
+              name="slug"
+              onBlur={(e: React.FocusEvent<HTMLInputElement>) => {
+                if (!values?.slug?.trim() && values?.name) {
+                  const generated = values.name
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[_\s]+/g, '-')
+                    .replace(/[^\p{L}\p{N}-]+/gu, '')
+                    .replace(/-+/g, '-')
+                    .replace(/^-|-$/g, '')
+                    .slice(0, 100);
+                  if (generated) {
+                    setFieldValue('slug', generated);
+                  }
+                }
+                handleBlur(e);
+              }}
+              onChange={handleChange}
+              fullWidth
+              error={Boolean(errors.slug)}
+              helperText={t(fieldsName + 'slugHint')}
+            />
+            {errors.slug && (
+              <FormHelperText error id="helper-text-slug">
+                {errors.slug}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Stack>
+            <TextField
+              id="shortDescription"
+              name="shortDescription"
+              type="text"
+              value={values?.shortDescription || ''}
+              label={t(fieldsName + 'shortDescription')}
+              onBlur={handleBlur}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Stack>
+            {values && <Editor
+              name='fullDescription'
+              setFieldValue={setFieldValue}
+              value={values?.fullDescription || ''}
+              placeholder={t("fields.product.fullDescription")}
+            />}
+            <AiFormatDescriptionDialog
+              currentDescription={values?.fullDescription || ''}
+              productName={values?.name || ''}
+              shortDescription={values?.shortDescription || ''}
+              categoryNames={values?.categoryNames}
+              productService={service}
+              onDescriptionFormatted={(formattedHtml, newSummary, applySummary) => {
+                setFieldValue('fullDescription', formattedHtml);
+                if (applySummary && newSummary && !values?.shortDescription) {
+                  setFieldValue('shortDescription', newSummary);
+                }
+              }}
+              onError={(msg) => {
+                if (setNotify) {
+                  setNotify({ open: true, type: 'error', description: msg });
+                }
+              }}
+              onSuccess={(msg) => {
+                if (setNotify) {
+                  setNotify({ open: true, type: 'success', description: msg });
+                }
+              }}
+            />
+            {operation == 'edit' && (
+              <Grid size={12} sx={{ mt: 1 }}>
+                {t(fieldsName + 'createdBy') + ' : '}
+                <Chip
+                  avatar={<Avatar src={values.createUser?.avatar ?? CONFIG.AVATAR_BASEPATH + values.createUser?.avatar} />}
+                  title={values.createUser?.name}
+                  label={values.createUser?.userName}
+                  variant="filled"
+                  size="small"
+                  sx={{ borderRadius: '16px' }}
+                />{' '}
+                <Chip
+                  icon={<EventNote />}
+                  title={t(fieldsName + 'createdOnUtc')}
+                  label={values.createdOnUtc ? DateTimeViewer(language, values.createdOnUtc).toString() : ''}
+                  variant="filled"
+                  size="small"
+                  sx={{ borderRadius: '16px' }}
+                />{' '}
+                {values.updateUser?.userName && (
+                  <span>
+                    {t(fieldsName + 'editedBy') + ' : '}
+                    <Chip
+                      title={t(fieldsName + 'editedBy')}
+                      avatar={<Avatar src={values.updateUser?.avatar ?? CONFIG.AVATAR_BASEPATH + values.updateUser?.avatar} />}
+                      label={values.updateUser?.userName}
+                      variant="filled"
+                      size="small"
+                      sx={{ borderRadius: '16px' }}
+                    />{' '}
+                    <Chip
+                      icon={<EventNote />}
+                      title={t(fieldsName + 'updatedOnUtc')}
+                      label={DateTimeViewer(language, values.updatedOnUtc)}
+                      variant="filled"
+                      size="small"
+                      sx={{ borderRadius: '16px' }}
+                    />{' '}
+                  </span>
+                )}
+              </Grid>
+            )}
+            {errors.fullDescription && (
+              <FormHelperText error id="helper-text">
+                {errors.fullDescription}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        {/* <Grid size={{ xs: 12, sm: 12, md: 3, lg: 3, xl: 2 }}>
+          <SelectCurrency
+            defaultValue={values?.currencyType ?? null}
+            id="currencyType"
+            label={t(fieldsName + 'currencyType')}
+            setFieldValue={setFieldValue}
+            error={Boolean(errors.currencyType)}
+            disabled={false}
+          />
+          {errors.currencyType && (
+            <FormHelperText error id="helper-text">
+              {errors.currencyType}
+            </FormHelperText>
+          )}
+        </Grid> */}
+        <Grid size={{ xs: 12, sm: 12, md: 3, lg: 3, xl: 2 }}>
+          <SelectMeasureType
+            defaultValue={values?.measureType ?? null}
+            id="measureType"
+            label={t(fieldsName + 'measureType')}
+            setFieldValue={setFieldValue}
+            error={Boolean(errors.measureType)}
+            disabled={false}
+          />
+          {errors.measureType && (
+            <FormHelperText error id="helper-text">
+              {errors.measureType}
+            </FormHelperText>
+          )}
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <SelectDeliveryDate
+            defaultValue={values?.deliveryDateType ?? null}
+            id="deliveryDateType"
+            label={t(fieldsName + 'deliveryDateId')}
+            setFieldValue={setFieldValue}
+            error={Boolean(errors.deliveryDateType)}
+          />
+          {errors.deliveryDateType && (
+            <FormHelperText error id="helper-text">
+              {errors.deliveryDateType}
+            </FormHelperText>
+          )}
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <SelectTaxCategory
+            defaultValue={values?.taxCategoryId || undefined}
+            id="taxCategoryId"
+            name="taxCategoryId"
+            label={t(fieldsName + 'taxCategoryId')}
+            setFieldValue={setFieldValue}
+            error={Boolean(errors.taxCategoryId)}
+          />
+          {errors.taxCategoryId && (
+            <FormHelperText error id="helper-text">
+              {errors.taxCategoryId}
+            </FormHelperText>
+          )}
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <Stack>
+            <SelectCategory
+              defaultValues={values?.categoryIds || []}
+              id="categoryIds"
+              name="categoryIds"
+              label={t(fieldsName + 'categoryIds')}
+              setFieldValue={setFieldValue}
+              error={Boolean(errors.categoryIds)}
+            />
+            {errors.categoryIds && (
+              <FormHelperText error id="helper-text">
+                {errors.categoryIds}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <Stack>
+            <SelectManufacturer
+              defaultValues={values?.manufacturerIds || []}
+              id="manufacturerIds"
+              name="manufacturerIds"
+              label={t(fieldsName + 'manufacturerIds')}
+              setFieldValue={setFieldValue}
+              error={Boolean(errors.manufacturerIds)}
+            />
+            {errors.manufacturerIds && (
+              <FormHelperText error id="helper-text">
+                {errors.manufacturerIds}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <Stack>
+            <DateTimeInput
+              name="availableStartDateTimeUtc"
+              label={t(fieldsName + 'availableStartDateTimeUtc')}
+              setFieldValue={setFieldValue}
+              defaultValue={values?.availableStartDateTimeUtc || undefined}
+              error={Boolean(errors.availableStartDateTimeUtc)}
+            />
+            {errors.availableStartDateTimeUtc && (
+              <FormHelperText error id="helper-text">
+                {errors.availableStartDateTimeUtc}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <Stack>
+            <DateTimeInput
+              name="availableEndDateTimeUtc"
+              label={t(fieldsName + 'availableEndDateTimeUtc')}
+              setFieldValue={setFieldValue}
+              defaultValue={values?.availableEndDateTimeUtc || undefined}
+              error={Boolean(errors.availableEndDateTimeUtc)}
+            />
+            {errors.availableEndDateTimeUtc && (
+              <FormHelperText error id="helper-text">
+                {errors.availableEndDateTimeUtc}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 6, xl: 4 }}>
+          <Stack>
+            <SelectProductTag
+              defaultValues={values?.tagIds || []}
+              id="tagIds"
+              name="tagIds"
+              label={t(fieldsName + 'tagIds')}
+              setFieldValue={setFieldValue}
+              error={Boolean(errors.tagIds)}
+            />
+            {errors.tagIds && (
+              <FormHelperText error id="helper-tagIds">
+                {errors.tagIds}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Stack>
+            <SelectProductAttribute
+              defaultValues={values?.attributeIds || []}
+              id="attributeIds"
+              name="attributeIds"
+              label={t(fieldsName + 'attributeIds')}
+              setFieldValue={setFieldValue}
+              error={Boolean(errors.attributeIds)}
+              disabled={false}
+            />
+            {errors.attributeIds && (
+              <FormHelperText error id="helper-text">
+                {errors.attributeIds}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Stack>
+            <ProductsAutoComplete
+              id="relatedProductIds"
+              name="relatedProductIds"
+              defaultValues={values?.relatedProductIds || []}
+              label={t(fieldsName + 'relatedProductIds')}
+              setFieldValue={setFieldValue}
+            />
+            {errors.relatedProductIds && (
+              <FormHelperText error id="helper-text">
+                {errors.relatedProductIds}
+              </FormHelperText>
+            )}
+          </Stack>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 12, lg: 12, xl: 12 }}>
+          <Stack>
+            <TextField
+              id="adminComment"
+              name="adminComment"
+              type="text"
+              value={values?.adminComment || ''}
+              label={t(fieldsName + 'adminComment')}
+              onBlur={handleBlur}
+              onChange={handleChange}
+              fullWidth
+            />
+          </Stack>
+        </Grid>
+      </Grid>
+      <Grid size={{ xs: 12, sm: 12, md: 12, lg: 4, xl: 4 }}>
+        <Stack spacing={3}>
+          {/* <AiProductImageDialog
+            productName={values?.name || ''}
+            shortDescription={values?.shortDescription || ''}
+            categoryNames={values?.categoryNames}
+            currentPreviewId={values?.imagePreviewId}
+            currentGalleryImages={values?.images || []}
+            productService={service}
+            onImagesApplied={({ coverFileId, galleryFileIds, statusMessage }) => {
+              if (coverFileId && coverFileId > 0) {
+                setFieldValue('imagePreviewId', coverFileId);
+              }
+              if (galleryFileIds.length > 0) {
+                const existingGallery = values?.images || [];
+                const existingIds = new Set(existingGallery.map((img) => img.imageId));
+                const appended = galleryFileIds
+                  .filter((id) => !existingIds.has(id))
+                  .map((id, idx) => ({
+                    imageId: id,
+                    displayOrder: existingGallery.length + idx
+                  }));
+                if (appended.length > 0) {
+                  setFieldValue('images', [...existingGallery, ...appended]);
+                }
+              }
+              if (setNotify) {
+                setNotify({ open: true, type: 'success', description: statusMessage });
+              }
+            }}
+            onError={(msg) => {
+              if (setNotify) {
+                setNotify({ open: true, type: 'error', description: msg });
+              }
+            }}
+          /> */}
+
+          <Stack spacing={1}>
+            <InputLabel htmlFor="imagePreviewId" sx={{ textAlign: 'center' }}>{t(fieldsName + 'imagePreviewId')}</InputLabel>
+            <ImageUpload
+              name="imagePreviewId"
+              setFieldValue={setFieldValue}
+              value={values?.imagePreviewId || null}
+              persistedId={persistedPreviewId ?? null}
+              filePosterMaxHeight={200}
+              allowMultiple={false}
+              allowGalleryPicker
+            />
+            {errors.imagePreviewId && (
+              <FormHelperText error id="helper-text">
+                {errors.imagePreviewId}
+              </FormHelperText>
+            )}
+          </Stack>
+
+          <Stack spacing={1}>
+            <InputLabel htmlFor="images" sx={{ textAlign: 'center' }}>{t(fieldsName + 'images')}</InputLabel>
+            <ImageUpload
+              name="images"
+              setFieldValue={setFieldValue}
+              value={values?.images}
+              persistedId={persistedGalleryIds ?? null}
+              filePosterMaxHeight={200}
+              allowMultiple={true}
+              valueType="FileImageModel"
+              allowReorder={true}
+              allowGalleryPicker
+            />
+          </Stack>
+        </Stack>
+      </Grid>
+    </Grid>
+  );
+}

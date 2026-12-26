@@ -1,0 +1,18 @@
+'use client';
+import MenuDataGrid from '@dashboard/(cms)/_components/Menu/MenuDataGrid';
+import { Grid, Typography } from '@mui/material';
+import { useTranslations } from 'next-intl';
+
+export default function MenuList() {
+  const t = useTranslations("");
+
+  return (
+      <Grid container direction="row" sx={{ justifyContent: "center", alignItems: "flex-start" }}>
+        <Grid container spacing={3} size={12} >
+          <Grid size={12}>
+            <MenuDataGrid />
+          </Grid>
+        </Grid>
+      </Grid>
+  );
+}

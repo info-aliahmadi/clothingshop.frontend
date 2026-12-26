@@ -1,0 +1,20 @@
+'use client';
+import { Grid, Typography } from '@mui/material';
+import ManufacturerDataGrid from '../../_components/Manufacturer/ManufacturerDataGrid';
+import { useTranslations } from 'next-intl';
+
+function ManufacturerList() {
+  const t = useTranslations("");
+
+  return (
+    <Grid container direction="row" sx={{ justifyContent: "center", alignItems: "flex-start" }}>
+      <Grid container spacing={3} size={12} >
+        <Grid size={12}>
+          <ManufacturerDataGrid />
+        </Grid>
+      </Grid>
+    </Grid>
+  );
+}
+
+export default ManufacturerList;

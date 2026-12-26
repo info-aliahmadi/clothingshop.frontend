@@ -1,0 +1,19 @@
+'use client';
+import { Grid, Typography } from '@mui/material';
+import { useTranslations } from 'next-intl';
+import ProductDataGrid from '../../_components/Product/ProductDataGrid';
+
+function OrderList() {
+  const t = useTranslations("");
+  return (
+    <Grid container direction="row" sx={{ justifyContent: "center", alignItems: "flex-start" }}>
+      <Grid container spacing={3} size={12} >
+        <Grid size={12}>
+          <ProductDataGrid />
+        </Grid>
+      </Grid>
+    </Grid>
+  );
+}
+
+export default OrderList;

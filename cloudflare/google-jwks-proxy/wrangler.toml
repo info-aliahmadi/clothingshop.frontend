@@ -1,0 +1,6 @@
+name = "kidytoy-google-jwks-proxy"
+main = "worker.js"
+compatibility_date = "2024-10-01"
+
+# After first deploy, optional custom route e.g. google-jwks.kidytoy.ir
+# routes = [{ pattern = "google-jwks.kidytoy.ir/*", zone_name = "kidytoy.ir" }]

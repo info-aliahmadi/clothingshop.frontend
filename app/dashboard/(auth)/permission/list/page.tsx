@@ -1,0 +1,22 @@
+'use client'
+// material-ui
+import PermissionDataGrid from '@dashboard/(auth)/_components/Permission/PermissionDataGrid';
+import { Typography } from '@mui/material';
+import Grid from '@mui/material/Grid';
+import { useTranslations } from 'next-intl';
+
+function PermissionList() {
+  const t = useTranslations("");
+
+  return (
+      <Grid container direction="row" sx={{ justifyContent: "center", alignItems: "flex-start" }}>
+        <Grid container spacing={3} size={{ xs: 12, sm: 12, md: 10, lg: 10, xl: 7 }}>
+          <Grid size={12}>
+            <PermissionDataGrid />
+          </Grid>
+        </Grid>
+      </Grid>
+  );
+}
+
+export default PermissionList;

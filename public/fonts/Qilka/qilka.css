@@ -1,0 +1,21 @@
+@font-face {
+  font-family: 'Qilka';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(Qilkabold.otf) format('opentype');
+}
+
+@font-face {
+  font-family: 'Qilka';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(Qilkabold.otf) format('opentype');
+}
+
+.font-qilka {
+  font-family: 'Qilka', Arial, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
