@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ProductAttributeDisplayModel from '../../../_types/Product/ProductAttributeDisplayModel';
 import { getCheapestVariant } from '../../../_types/Product/ProductDisplayModel';
-import AttributeType from '@root/app/types/enums/AttributeType';
+import {variantTypes} from '../../../_lib/catalog-policy';
+import AttributeType, {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
 import { SizeGuideModal } from '@root/app/(home)/_components/ecommerce/size-guide-modal';
 import { Ruler } from 'lucide-react';
 import ProductVariantDisplayModel from '@root/app/(home)/_types/Product/ProductVariantDisplayModel';
@@ -23,22 +24,11 @@ interface AttributeTypeConfig {
   style: 'color' | 'button';
 }
 
-const ATTRIBUTE_CONFIGS: AttributeTypeConfig[] = [
-  { type: AttributeType.Color, translationKey: 'fields.productAttribute.attributeTypes.Color', style: 'color' },
-  { type: AttributeType.Size, translationKey: 'fields.productAttribute.attributeTypes.Size', style: 'button' },
-  { type: AttributeType.Weight, translationKey: 'fields.productAttribute.attributeTypes.Weight', style: 'button' },
-  { type: AttributeType.Length, translationKey: 'fields.productAttribute.attributeTypes.Length', style: 'button' },
-  { type: AttributeType.Width, translationKey: 'fields.productAttribute.attributeTypes.Width', style: 'button' },
-  { type: AttributeType.Height, translationKey: 'fields.productAttribute.attributeTypes.Height', style: 'button' },
-  { type: AttributeType.Material, translationKey: 'fields.productAttribute.attributeTypes.Material', style: 'button' },
-  { type: AttributeType.Pattern, translationKey: 'fields.productAttribute.attributeTypes.Pattern', style: 'button' },
-  { type: AttributeType.Brand, translationKey: 'fields.productAttribute.attributeTypes.Brand', style: 'button' },
-  { type: AttributeType.Model, translationKey: 'fields.productAttribute.attributeTypes.Model', style: 'button' },
-
-  { type: AttributeType.AgeRange, translationKey: 'fields.productAttribute.attributeTypes.AgeRange', style: 'button' },
-  { type: AttributeType.Occasion, translationKey: 'fields.productAttribute.attributeTypes.Occasion', style: 'button' },
-  { type: AttributeType.Gender, translationKey: 'fields.productAttribute.attributeTypes.Gender', style: 'button' },
-];
+const ATTRIBUTE_CONFIGS: AttributeTypeConfig[] = variantTypes.map(type => ({
+  type,
+  translationKey: attributeTypeLabelKeys[type],
+  style: type === AttributeType.Color ? 'color' : 'button',
+}));
 
 interface VariantSelectorProps {
   variants: ProductVariantDisplayModel[];

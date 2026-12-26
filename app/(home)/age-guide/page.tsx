@@ -57,11 +57,9 @@ export default function AgeGuidePage() {
   });
 
   const {data: styleAttributes = []} = useQuery({
-    queryKey: ['all-products-style-attributes'],
+    queryKey: ['catalog-shopping-preferences'],
     queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([
-        AttributeType.Style,
-      ]);
+      const result = await homePageService.getShoppingPreferences();
       return result.succeeded ? (result.data ?? []) : [];
     },
     staleTime: 60_000,

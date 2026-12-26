@@ -46,8 +46,6 @@ export function getAttributeIcon(
   return ATTRIBUTE_ICONS[type] ?? Tag;
 }
 
-
-
 const PRIORITY_INDEX = new Map(
   cardPriority.map((type, index) => [type, index]),
 );

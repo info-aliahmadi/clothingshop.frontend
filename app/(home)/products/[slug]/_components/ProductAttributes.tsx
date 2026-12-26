@@ -19,41 +19,17 @@ import {
   ShieldAlert,
   type LucideProps,
 } from 'lucide-react';
+import {detailPriority, hiddenDetailTypes} from '../../../_lib/catalog-policy';
 import AttributeType, {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
 import type ProductAttributeDisplayModel from '../../../_types/Product/ProductAttributeDisplayModel';
 
 type LucideIcon = ComponentType<LucideProps>;
 
-const HIDDEN_ATTRIBUTE_TYPES = new Set<AttributeType>([AttributeType.Style]);
-
-/** Fixed storefront order — never depends on API array order or displayOrder. */
-const ATTRIBUTE_DISPLAY_ORDER: AttributeType[] = [
-  AttributeType.AgeRange,
-  AttributeType.FitAndCare,
-  AttributeType.Occasion,
-  AttributeType.Gender,
-  AttributeType.Brand,
-  AttributeType.Model,
-  AttributeType.Material,
-  AttributeType.Color,
-  AttributeType.Size,
-  AttributeType.Pattern,
-  AttributeType.Weight,
-  AttributeType.Length,
-  AttributeType.Width,
-  AttributeType.Height,
-];
-
 const ATTRIBUTE_ORDER_INDEX = new Map(
-  ATTRIBUTE_DISPLAY_ORDER.map((type, index) => [type, index]),
+  detailPriority.map((type, index) => [type, index]),
 );
 
-const extraAttributeLabelKeys: Partial<Record<AttributeType, string>> = {
-  [AttributeType.Weight]: 'fields.productAttribute.attributeTypes.Weight',
-  [AttributeType.Length]: 'fields.productAttribute.attributeTypes.Length',
-  [AttributeType.Width]: 'fields.productAttribute.attributeTypes.Width',
-  [AttributeType.Height]: 'fields.productAttribute.attributeTypes.Height',
-};
+
 
 type AttributeVisual = {
   icon: LucideIcon;
@@ -140,14 +116,14 @@ const ATTRIBUTE_VISUALS: Record<AttributeType, AttributeVisual> = {
 };
 
 function attributeLabelKey(type: AttributeType): string | undefined {
-  return attributeTypeLabelKeys[type] ?? extraAttributeLabelKeys[type];
+  return attributeTypeLabelKeys[type];
 }
 
 function groupProductAttributes(attributes: ProductAttributeDisplayModel[] | undefined) {
   const grouped = new Map<AttributeType, ProductAttributeDisplayModel[]>();
 
   for (const attribute of attributes ?? []) {
-    if (HIDDEN_ATTRIBUTE_TYPES.has(attribute.attributeType)) continue;
+    if (hiddenDetailTypes.has(attribute.attributeType)) continue;
     const items = grouped.get(attribute.attributeType) ?? [];
     items.push(attribute);
     grouped.set(attribute.attributeType, items);

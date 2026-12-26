@@ -30,7 +30,6 @@ import { representativeAgeFromKey, ageToMonths } from '@(home)/_lib/age-range';
 import ResultStatusEnum from '@root/app/types/enums/ResultStatusEnum';
 
 const aiService = new AiService();
-const FALLBACK_AGE_KEYS = ['0-12m', '1-2y', '2-3y', '3-5y', '5-8y', '8-12y', '12y+'] as const;
 
 export default function GiftFinderPage() {
   const t = useTranslations('homepage.giftFinder');
@@ -57,9 +56,9 @@ export default function GiftFinderPage() {
   });
 
   const { data: growthAreaAttributes = [] } = useQuery({
-    queryKey: ['all-products-style-attributes'],
+    queryKey: ['catalog-shopping-preferences'],
     queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.Style]);
+      const result = await homePageService.getShoppingPreferences();
       return result.succeeded ? (result.data ?? []) : [];
     },
     staleTime: 60_000,
@@ -117,10 +116,7 @@ export default function GiftFinderPage() {
         }));
     }
 
-    return FALLBACK_AGE_KEYS.map((key) => ({
-      key,
-      label: t(`ageRanges.${key}`),
-    }));
+    return [];
   }, [ageRangeAttributes, t]);
 
   const sortedGrowthAreaAttributes = useMemo(
@@ -210,7 +206,8 @@ export default function GiftFinderPage() {
   };
 
   const ageEnumLabel = tAll(attributeTypeLabelKeys[AttributeType.AgeRange]);
-  const growthEnumLabel = tAll(attributeTypeLabelKeys[AttributeType.Style]);
+  const preferenceLabel = attributeTypeLabelKeys[growthAreaAttributes[0]?.attributeType];
+  const growthEnumLabel = preferenceLabel ? tAll(preferenceLabel) : t('relatedSkills').replace(/:$/, '');
   const safetyEnumLabel = tAll(attributeTypeLabelKeys[AttributeType.FitAndCare]);
 
   const resolvedResultAgeLabel = resultData?.criteria
@@ -273,7 +270,7 @@ export default function GiftFinderPage() {
                 </Button>
               </div>
 
-              {/* Age Range Quick Select (AttributeType.AgeRange) */}
+              {ageOptions.length > 0 && (
               <div className="mt-6">
                 <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ecommerce-text-muted mb-2.5">
                   <Baby className="size-3.5 text-orange-500" />
@@ -301,7 +298,7 @@ export default function GiftFinderPage() {
                 </div>
               </div>
 
-              {/* Style attributes (AttributeType.Style) */}
+              )}
               {sortedGrowthAreaAttributes.length > 0 && (
                 <div className="mt-5">
                   <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ecommerce-text-muted mb-2.5">
@@ -486,7 +483,7 @@ export default function GiftFinderPage() {
                           {resultData.aiSummary}
                         </p>
 
-                        {/* Matched styles (AttributeType.Style) */}
+                        {/* Matched preferences */}
                         {((resultData.criteria?.growthAreaAttributes?.length || 0) > 0 ||
                           (resultData.criteria?.growthAreas?.length || 0) > 0) && (
                           <div className="flex flex-wrap items-center gap-1.5 pt-2">

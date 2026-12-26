@@ -240,6 +240,12 @@ export default class HomePageService {
   /**
    * Get Product Attributes
    */
+  async getShoppingPreferences(): Promise<Result<ProductAttributeDisplayModel[]>> {
+    return Fetch.Get<Result<ProductAttributeDisplayModel[]>>(
+      `${this.baseUrl}/Product/GetShoppingPreferences`, this.config,
+    );
+  }
+
   async getProductAttributesByType(attributeTypes: AttributeType[]): Promise<Result<ProductAttributeDisplayModel[]>> {
     // convert the attribute types to joined string
     let joinedAttributeTypes = attributeTypes.join(',');

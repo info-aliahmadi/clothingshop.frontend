@@ -2,6 +2,7 @@
 
 import {useMemo} from 'react';
 import {useTranslations} from 'next-intl';
+import {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
 import {Baby} from 'lucide-react';
 import {cn} from '@(home)/_lib/utils';
 import type ProductAttributeDisplayModel from '@(home)/_types/Product/ProductAttributeDisplayModel';
@@ -28,6 +29,7 @@ export function AgeGuideForm({
   onHideSafetyChange,
 }: Readonly<AgeGuideFormProps>) {
   const t = useTranslations('homepage.ageGuide');
+  const translate = useTranslations();
 
   const sortedAgeAttributes = useMemo(
     () =>
@@ -86,7 +88,7 @@ export function AgeGuideForm({
       {styleAttributes.length > 0 && (
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ecommerce-text-muted">
-            {t('stylesOptional')}
+            {translate(attributeTypeLabelKeys[styleAttributes[0].attributeType])}
           </p>
           <div className="flex flex-wrap gap-2">
             {styleAttributes.map((style) => {
