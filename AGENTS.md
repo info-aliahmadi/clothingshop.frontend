@@ -7,7 +7,7 @@
 - `npm run lint` — `next lint` using the legacy `.eslintrc` config
 - `npx tsc --noEmit` — typecheck without emit
 - `npm run graphify` — run `graphify update .` to refresh `graphify-out/` knowledge graph
-- No test suite exists
+- Run `npm test` for Vitest or `npm run test:watch` during development. See tests/README.md.
 
 ## Architecture
 
