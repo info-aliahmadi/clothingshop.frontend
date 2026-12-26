@@ -21,11 +21,11 @@ export default AttributeType;
 
 export const attributeTypeLabelKeys: Record<string, string> = {
     [AttributeType.Size]: 'fields.productAttribute.attributeTypes.Size',
-    // [AttributeType.Weight]: 'fields.productAttribute.attributeTypes.Weight',
-    // [AttributeType.Length]: 'fields.productAttribute.attributeTypes.Length',
+    [AttributeType.Weight]: 'fields.productAttribute.attributeTypes.Weight',
+    [AttributeType.Length]: 'fields.productAttribute.attributeTypes.Length',
     [AttributeType.Color]: 'fields.productAttribute.attributeTypes.Color',
-    // [AttributeType.Width]: 'fields.productAttribute.attributeTypes.Width',
-    // [AttributeType.Height]: 'fields.productAttribute.attributeTypes.Height',
+    [AttributeType.Width]: 'fields.productAttribute.attributeTypes.Width',
+    [AttributeType.Height]: 'fields.productAttribute.attributeTypes.Height',
     [AttributeType.Material]: 'fields.productAttribute.attributeTypes.Material',
     [AttributeType.Style]: 'fields.productAttribute.attributeTypes.Style',
     [AttributeType.Pattern]: 'fields.productAttribute.attributeTypes.Pattern',

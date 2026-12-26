@@ -1,3 +1,4 @@
+import {cardPriority, hiddenCardTypes} from './catalog-policy';
 import type {ComponentType} from 'react';
 import type {LucideProps} from 'lucide-react';
 import {
@@ -45,28 +46,19 @@ export function getAttributeIcon(
   return ATTRIBUTE_ICONS[type] ?? Tag;
 }
 
-const LISTING_ATTRIBUTE_PRIORITY: AttributeType[] = [
-  AttributeType.AgeRange,
-  AttributeType.FitAndCare,
-  AttributeType.Occasion,
-  AttributeType.Gender,
-  AttributeType.Brand,
-  AttributeType.Material,
-  AttributeType.Color,
-  AttributeType.Size,
-];
+
 
 const PRIORITY_INDEX = new Map(
-  LISTING_ATTRIBUTE_PRIORITY.map((type, index) => [type, index]),
+  cardPriority.map((type, index) => [type, index]),
 );
 
-/** Compact, Style-free attribute chips for product cards/lists. */
+/** Compact attribute chips for product cards/lists. */
 export function getListingAttributes(
   attributes: ProductAttributeDisplayModel[] | undefined,
   limit = 3,
 ): ProductAttributeDisplayModel[] {
   return [...(attributes ?? [])]
-    .filter((attribute) => attribute.attributeType !== AttributeType.Style)
+    .filter((attribute) => !hiddenCardTypes.has(attribute.attributeType))
     .sort((a, b) => {
       const aRank =
         PRIORITY_INDEX.get(a.attributeType) ?? Number.MAX_SAFE_INTEGER;

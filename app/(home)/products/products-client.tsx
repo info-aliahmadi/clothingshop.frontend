@@ -64,7 +64,8 @@ import {
 } from 'lucide-react';
 import ProductListCard from '../_components/ecommerce/product-list';
 import { PriceRangeSlider } from '../_components/shared/price-range-slider';
-import AttributeType from '@root/app/types/enums/AttributeType';
+import {catalogGroups} from '../_lib/catalog-policy';
+import {attributeTypeLabelKeys} from '@root/app/types/enums/AttributeType';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
 import CONFIG from '@root/config';
 import {INPUT_LIMITS} from '../_lib/input-limits';
@@ -223,11 +224,6 @@ function ProductsPageContent() {
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     categoriesFilter: true,
     priceRange: true,
-    ageRangeAttributes: true,
-    sizeAttributes: false,
-    colorAttributes: false,
-    occasionAttributes: false,
-    genderAttributes: false,
     brand: false,
     tags: false,
     stock: false,
@@ -295,56 +291,15 @@ function ProductsPageContent() {
   });
 
 
-  // ── Fetch all age range attribute ─────────
-  const { data: ageRangeAttributes = [] } = useQuery({
-    queryKey: ['all-products-ageRange-attributes'],
+  const {data: catalogAttributes} = useQuery({
+    queryKey: ['catalog-attributes'],
     queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.AgeRange]);
-      return result.succeeded ? result?.data ?? [] : [];
+      const result = await homePageService.getProductAttributes();
+      return result.succeeded ? result.data ?? [] : [];
     },
     staleTime: 60_000,
   });
-
-  // ── Fetch all size attribute ─────────
-  const { data: sizeAttributes = [] } = useQuery({
-    queryKey: ['all-products-size-attributes'],
-    queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.Size]);
-      return result.succeeded ? result?.data ?? [] : [];
-    },
-    staleTime: 60_000,
-  });
-
-  // ── Fetch all Color attribute ─────────
-  const { data: colorAttributes = [] } = useQuery({
-    queryKey: ['all-products-color-attributes'],
-    queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.Color]);
-      return result.succeeded ? result?.data ?? [] : [];
-    },
-    staleTime: 60_000,
-  });
-
-  // ── Fetch all Occasion attribute ─────────
-  const { data: occasionAttributes = [] } = useQuery({
-    queryKey: ['all-products-occasion-attributes'],
-    queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.Occasion]);
-      return result.succeeded ? result?.data ?? [] : [];
-    },
-    staleTime: 60_000,
-  });
-
-  // ── Fetch all Gender attribute ─────────
-  const { data: genderAttributes = [] } = useQuery({
-    queryKey: ['all-products-gender-attributes'],
-    queryFn: async () => {
-      const result = await homePageService.getProductAttributesByType([AttributeType.Gender]);
-      return result.succeeded ? result?.data ?? [] : [];
-    },
-    staleTime: 60_000,
-  });
-
+  const groups = useMemo(() => catalogGroups(catalogAttributes ?? []), [catalogAttributes]);
 
   // ── Fetch all tags (for tag extraction) ─────────
   const { data: tagsData = [] } = useQuery({
@@ -584,42 +539,18 @@ function ProductsPageContent() {
       });
     });
     filters.attributes.forEach((attrKey) => {
-      const ageRangeAttr = ageRangeAttributes?.find((a) => a.key === attrKey);
-      ageRangeAttr && chips.push({
+      const attr = catalogAttributes?.find(item => item.key === attrKey);
+      chips.push({
         key: `attr-${attrKey}`,
-        label: ageRangeAttr?.displayName ?? String(attrKey),
-        onRemove: () => toggleAttribute(attrKey),
-      });
-      const sizeAttr = sizeAttributes?.find((a) => a.key === attrKey);
-      sizeAttr && chips.push({
-        key: `attr-${attrKey}`,
-        label: sizeAttr?.displayName ?? String(attrKey),
-        onRemove: () => toggleAttribute(attrKey),
-      });
-      const colorAttr = colorAttributes?.find((a) => a.key === attrKey);
-      colorAttr && chips.push({
-        key: `attr-${attrKey}`,
-        label: colorAttr?.displayName ?? String(attrKey),
-        onRemove: () => toggleAttribute(attrKey),
-      });
-      const occasionAttr = occasionAttributes?.find((a) => a.key === attrKey);
-      occasionAttr && chips.push({
-        key: `attr-${attrKey}`,
-        label: occasionAttr?.displayName ?? String(attrKey),
-        onRemove: () => toggleAttribute(attrKey),
-      });
-      const genderAttr = genderAttributes?.find((a) => a.key === attrKey);
-      genderAttr && chips.push({
-        key: `attr-${attrKey}`,
-        label: genderAttr?.displayName ?? String(attrKey),
+        label: attr?.displayName ?? attrKey,
         onRemove: () => toggleAttribute(attrKey),
       });
     });
     return chips;
-  }, [filters, categoriesData, brandsData, tagsData, ageRangeAttributes, sizeAttributes, colorAttributes, occasionAttributes, genderAttributes, t, toggleCategory, toggleBrand, toggleTag, toggleAttribute, updateFilter]);
+  }, [filters, categoriesData, brandsData, tagsData, catalogAttributes, t, toggleCategory, toggleBrand, toggleTag, toggleAttribute, updateFilter]);
 
-  const toggleSection = (key: string) =>
-    setExpandedSections((p) => ({ ...p, [key]: !p[key] }));
+  const toggleSection = (key: string, initiallyOpen = false) =>
+    setExpandedSections((p) => ({ ...p, [key]: !(p[key] ?? initiallyOpen) }));
 
   // ── Sort options ────────────────────────────────────
   const sortOptions: { value: SortOption; label: string }[] = [
@@ -757,19 +688,18 @@ function ProductsPageContent() {
         </AnimatePresence>
       </div>
 
-      {/* Age Range Attributes Filter */}
-      {ageRangeAttributes?.length > 0 && (
-        <div className="border border-ecommerce-border rounded-xl overflow-hidden bg-ecommerce-surface shadow-sm dark:bg-ecommerce-surface/80">
+      {groups.map(({type, items, section}, index) => (
+        <div key={section} className="border border-ecommerce-border rounded-xl overflow-hidden bg-ecommerce-surface shadow-sm dark:bg-ecommerce-surface/80">
           <button
             type='button'
-            onClick={() => toggleSection('ageRangeAttributes')}
+            onClick={() => toggleSection(section, index === 0)}
             className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-ecommerce-text-primary hover:bg-ecommerce-surface-hover transition-colors"
           >
-            {t('homepage.shopPage.ageRangeAttributes')}
-            {expandedSections.ageRangeAttributes ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            {t(attributeTypeLabelKeys[type])}
+            {(expandedSections[section] ?? index === 0) ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           <AnimatePresence>
-            {expandedSections.ageRangeAttributes && (
+            {(expandedSections[section] ?? index === 0) && (
               <motion.div
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
@@ -778,7 +708,7 @@ function ProductsPageContent() {
                 className="overflow-hidden"
               >
                 <div className="px-4 pb-3 space-y-1.5 max-h-80 overflow-y-auto custom-scrollbar">
-                  {ageRangeAttributes.map((attr) => (
+                  {items.map((attr) => (
                     <label key={"attr-" + attr.id} className="flex items-center gap-2.5 cursor-pointer group py-1">
                       <Checkbox
                         checked={filters.attributes.includes(attr.key)}
@@ -795,169 +725,7 @@ function ProductsPageContent() {
             )}
           </AnimatePresence>
         </div>
-      )}
-
-      {/* Age Range Attributes Filter */}
-      {sizeAttributes?.length > 0 && (
-        <div className="border border-ecommerce-border rounded-xl overflow-hidden bg-ecommerce-surface shadow-sm dark:bg-ecommerce-surface/80">
-          <button
-            type='button'
-            onClick={() => toggleSection('sizeAttributes')}
-            className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-ecommerce-text-primary hover:bg-ecommerce-surface-hover transition-colors"
-          >
-            {t('homepage.shopPage.sizeAttributes')}
-            {expandedSections.sizeAttributes ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-          <AnimatePresence>
-            {expandedSections.sizeAttributes && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="px-4 pb-3 space-y-1.5 max-h-80 overflow-y-auto custom-scrollbar">
-                  {sizeAttributes.map((attr) => (
-                    <label key={"attr-" + attr.id} className="flex items-center gap-2.5 cursor-pointer group py-1">
-                      <Checkbox
-                        checked={filters.attributes.includes(attr.key)}
-                        onCheckedChange={() => toggleAttribute(attr.key)}
-                        className="rounded-md data-[state=checked]:bg-ecommerce-red data-[state=checked]:border-ecommerce-red"
-                      />
-                      <span className="text-sm text-ecommerce-text-secondary group-hover:text-ecommerce-text-primary transition-colors capitalize">
-                        {attr.displayName}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-
-      {/* Age Range Attributes Filter */}
-      {colorAttributes?.length > 0 && (
-        <div className="border border-ecommerce-border rounded-xl overflow-hidden bg-ecommerce-surface shadow-sm dark:bg-ecommerce-surface/80">
-          <button
-            type='button'
-            onClick={() => toggleSection('colorAttributes')}
-            className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-ecommerce-text-primary hover:bg-ecommerce-surface-hover transition-colors"
-          >
-            {t('homepage.shopPage.colorAttributes')}
-            {expandedSections.colorAttributes ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-          <AnimatePresence>
-            {expandedSections.colorAttributes && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="px-4 pb-3 space-y-1.5 max-h-80 overflow-y-auto custom-scrollbar">
-                  {colorAttributes.map((attr) => (
-                    <label key={"attr-" + attr.id} className="flex items-center gap-2.5 cursor-pointer group py-1">
-                      <Checkbox
-                        checked={filters.attributes.includes(attr.key)}
-                        onCheckedChange={() => toggleAttribute(attr.key)}
-                        className="rounded-md data-[state=checked]:bg-ecommerce-red data-[state=checked]:border-ecommerce-red"
-                      />
-                      <span className="text-sm text-ecommerce-text-secondary group-hover:text-ecommerce-text-primary transition-colors capitalize">
-                        {attr.displayName}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-
-
-      {/* Age Range Attributes Filter */}
-      {occasionAttributes?.length > 0 && (
-        <div className="border border-ecommerce-border rounded-xl overflow-hidden bg-ecommerce-surface shadow-sm dark:bg-ecommerce-surface/80">
-          <button
-            type='button'
-            onClick={() => toggleSection('occasionAttributes')}
-            className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-ecommerce-text-primary hover:bg-ecommerce-surface-hover transition-colors"
-          >
-            {t('homepage.shopPage.occasionAttributes')}
-            {expandedSections.occasionAttributes ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-          <AnimatePresence>
-            {expandedSections.occasionAttributes && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="px-4 pb-3 space-y-1.5 max-h-80 overflow-y-auto custom-scrollbar">
-                  {occasionAttributes.map((attr) => (
-                    <label key={"attr-" + attr.id} className="flex items-center gap-2.5 cursor-pointer group py-1">
-                      <Checkbox
-                        checked={filters.attributes.includes(attr.key)}
-                        onCheckedChange={() => toggleAttribute(attr.key)}
-                        className="rounded-md data-[state=checked]:bg-ecommerce-red data-[state=checked]:border-ecommerce-red"
-                      />
-                      <span className="text-sm text-ecommerce-text-secondary group-hover:text-ecommerce-text-primary transition-colors capitalize">
-                        {attr.displayName}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-
-
-      {/* Age Range Attributes Filter */}
-      {genderAttributes?.length > 0 && (
-        <div className="border border-ecommerce-border rounded-xl overflow-hidden bg-ecommerce-surface shadow-sm dark:bg-ecommerce-surface/80">
-          <button
-            type='button'
-            onClick={() => toggleSection('genderAttributes')}
-            className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-ecommerce-text-primary hover:bg-ecommerce-surface-hover transition-colors"
-          >
-            {t('homepage.shopPage.genderAttributes')}
-            {expandedSections.genderAttributes ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-          <AnimatePresence>
-            {expandedSections.genderAttributes && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden"
-              >
-                <div className="px-4 pb-3 space-y-1.5 max-h-80 overflow-y-auto custom-scrollbar">
-                  {genderAttributes.map((attr) => (
-                    <label key={"attr-" + attr.id} className="flex items-center gap-2.5 cursor-pointer group py-1">
-                      <Checkbox
-                        checked={filters.attributes.includes(attr.key)}
-                        onCheckedChange={() => toggleAttribute(attr.key)}
-                        className="rounded-md data-[state=checked]:bg-ecommerce-red data-[state=checked]:border-ecommerce-red"
-                      />
-                      <span className="text-sm text-ecommerce-text-secondary group-hover:text-ecommerce-text-primary transition-colors capitalize">
-                        {attr.displayName}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
+      ))}
 
       {/* Brand Filter */}
       {brandsData && brandsData.length > 0 && (
