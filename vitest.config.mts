@@ -8,7 +8,7 @@ export default defineConfig({
       '@root': root,
       '@(home)': root + 'app/(home)',
       '@dashboard': root + 'app/dashboard',
-      '@api': root + 'app/api',
+      '@internal': root + 'app/internal',
     },
   },
   test: {

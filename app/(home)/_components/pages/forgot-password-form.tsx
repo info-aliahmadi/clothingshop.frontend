@@ -1,5 +1,6 @@
 'use client';
 
+import CONFIG from '@root/config';
 import {useCallback, useState} from 'react';
 import {CheckCircle2, Loader2} from 'lucide-react';
 import {useTranslations} from 'next-intl';
@@ -58,7 +59,7 @@ export default function ForgotPasswordForm({
           },
         };
         const response = await Fetch.Post<Result<boolean>>(
-          '/api/auth/forgotPassword',
+          CONFIG.AUTH_BASE_PATH + '/forgotPassword',
           {email: email.trim()} as ForgotPassword,
           config,
         );

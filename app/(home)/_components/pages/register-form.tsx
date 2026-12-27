@@ -1,5 +1,6 @@
 'use client';
 
+import CONFIG from '@root/config';
 import {useState, useCallback} from 'react';
 import {signIn} from 'next-auth/react';
 import {Eye, EyeOff, Loader2, Mail, User} from 'lucide-react';
@@ -107,7 +108,7 @@ export default function RegisterForm({
           phoneNumber: trimmedPhone,
         };
         const response = await Fetch.Post<AccountResult>(
-          '/api/auth/register',
+          CONFIG.AUTH_BASE_PATH + '/register',
           registerModel,
           config,
         );

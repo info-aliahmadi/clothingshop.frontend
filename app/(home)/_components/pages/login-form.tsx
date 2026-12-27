@@ -233,7 +233,7 @@ export default function LoginForm({
       };
 
       const response = await Fetch.Post<AccountResult>(
-        '/api/auth/send-otp',
+        CONFIG.AUTH_BASE_PATH + '/send-otp',
         {phoneNumber: phone},
         config,
       );

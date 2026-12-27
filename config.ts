@@ -34,6 +34,8 @@ const CONFIG = {
   DASHBOARD_THEME_MODE_STORAGE_NAME: 'clothingshopThemeMode',
   PRESET_COLOR: 'default',
   DOMAIN: process.env.NEXT_PUBLIC_FRONT_URL,
+  // Matches app/internal/auth. NEXTAUTH_URL supplies the deployment-specific origin and this path.
+  AUTH_BASE_PATH: '/internal/auth',
   API_BASEPATH: process.env.NEXT_PUBLIC_API_BASE_URL, // application api basepath
   API_BASEPATH_INTERNAL: process.env.INTERNAL_API_URL, // application api basepath
   UNKNOWN_IMAGE_BASEPATH: `${process.env.NEXT_PUBLIC_FRONT_URL}/images/unknown.png`,

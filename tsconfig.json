@@ -35,8 +35,8 @@
       "@(home)/*": [
         "./app/(home)/*"
       ],
-      "@api/*": [
-        "./app/api/*"
+      "@internal/*": [
+        "./app/internal/*"
       ]
     }
   },

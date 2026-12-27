@@ -77,7 +77,7 @@ export default withAuth(
   },
 );
 
-// Do NOT run on /api/auth/* — withAuth on the Google callback causes error=OAuthCallback.
+// Do NOT run on /internal/auth/* — withAuth on the Google callback causes error=OAuthCallback.
 export const config = {
   matcher: ['/dashboard/:path*'],
 };

@@ -56,7 +56,7 @@ function ClientOnly({ children }: { children: any }) {
 
 export default function DashboardThemeLayout({ children }: { children: any }) {
   return (
-    <SessionProvider refetchOnWindowFocus refetchInterval={4 * 60}>
+    <SessionProvider basePath={CONFIG.AUTH_BASE_PATH} refetchOnWindowFocus refetchInterval={4 * 60}>
       <AuthSessionGuard>
         <ReduxProvider store={store}>
           <QueryProvider>

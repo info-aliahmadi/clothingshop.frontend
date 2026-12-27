@@ -2,7 +2,6 @@ import {NextRequest, NextResponse} from 'next/server';
 import AuthenticationService from '@root/app/dashboard/(auth)/_service/AuthenticationService';
 import ForgotPassword from '@root/app/dashboard/(auth)/_types/User/ForgotPassword';
 import ResultStatusEnum from '@root/app/types/enums/ResultStatusEnum';
-import Result from '@root/app/types/Result';
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +16,7 @@ export async function POST(request: NextRequest) {
           status: ResultStatusEnum.InvalidValidation,
           message: 'Valid email is required',
           errors: [],
-        } as Result<boolean>,
+        },
         {status: 400},
       );
     }
@@ -34,7 +33,7 @@ export async function POST(request: NextRequest) {
         status: ResultStatusEnum.ExceptionThrowed,
         message: 'Failed to send password reset email',
         errors: [],
-      } as Result<boolean>,
+      },
       {status: 500},
     );
   }

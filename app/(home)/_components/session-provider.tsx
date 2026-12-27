@@ -1,5 +1,6 @@
 'use client';
 
+import CONFIG from '@root/config';
 import {SessionProvider as NextAuthSessionProvider} from 'next-auth/react';
 import {type ReactNode, useEffect, useRef} from 'react';
 import {useSession} from 'next-auth/react';
@@ -17,7 +18,7 @@ function cartMergedKey(userId: string | number) {
 
 export function SessionProvider({children}: {children: ReactNode}) {
   return (
-    <NextAuthSessionProvider refetchOnWindowFocus refetchInterval={4 * 60}>
+    <NextAuthSessionProvider basePath={CONFIG.AUTH_BASE_PATH} refetchOnWindowFocus refetchInterval={4 * 60}>
       <AuthSessionGuard>
         <InnerSync>{children}</InnerSync>
         <PushNotificationEnabler client="storefront" />

@@ -94,7 +94,7 @@ app/
 │   ├── _components/            # Dashboard-specific UI
 │   ├── _lib/                   # Routes, utilities
 │   └── store/                  # Redux store
-├── api/                        # Next.js API routes
+├── internal/                   # Next.js route handlers
 ├── i18n/                       # next-intl configuration
 ├── layout.tsx                  # Root layout
 └── page.tsx                    # Home page entry
@@ -173,7 +173,11 @@ npx tsc --noEmit           # TypeScript check without emit
 
 ### Adding a New API Route
 
-1. Create a new file under `app/api/` following the existing route handler pattern.
+Reserve `/api/*` for Hydra.Web. Next.js serves public HTTP handlers under `/internal/*`. Each handler must enforce its own access rules.
+
+Set `NEXTAUTH_URL` to the public origin plus `/internal/auth`, for example `https://shop.example.com/internal/auth`. If configured, `NEXTAUTH_URL_INTERNAL` needs the same path on the internal origin. Set the Google OAuth redirect URI to `https://shop.example.com/internal/auth/callback/google` using the actual shop domain. Restart Next.js after updating deployment variables.
+
+1. Create a new file under `app/internal/` following the existing route handler pattern.
 2. All responses should use `Result<T> = { succeeded, data, message }`.
 
 ---
@@ -212,7 +216,7 @@ npx tsc --noEmit           # TypeScript check without emit
 
 Contributions are welcome. Please follow the existing code conventions:
 
-- Use path aliases (`@root/`, `@dashboard/`, `@(home)/`, `@api/`) — never relative `../../` chains.
+- Use path aliases (`@root/`, `@dashboard/`, `@(home)/`, `@internal/`) — never relative `../../` chains.
 - Storefront uses Prettier (`bracketSpacing: false`, `singleQuote: true`, `bracketSameLine: true`).
 - Dashboard uses MUI styling only.
 - Do not commit `debugger;` statements or secrets.

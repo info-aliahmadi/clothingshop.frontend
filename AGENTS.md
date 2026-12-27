@@ -30,7 +30,7 @@ Path aliases from `tsconfig.json`:
 @root/*      → ./*
 @dashboard/* → ./app/dashboard/*
 @(home)/*    → ./app/(home)/*
-@api/*       → ./app/api/*
+@internal/*       → ./app/internal/*
 ```
 
 Always use `@root/` for cross-area imports. Never use relative `../../` chains.

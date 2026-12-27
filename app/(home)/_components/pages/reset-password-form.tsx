@@ -1,5 +1,6 @@
 'use client';
 
+import CONFIG from '@root/config';
 import {useCallback, useState} from 'react';
 import {CheckCircle2, Eye, EyeOff, Loader2} from 'lucide-react';
 import {useTranslations} from 'next-intl';
@@ -52,7 +53,7 @@ export default function ResetPasswordForm({
       setIsSubmitting(true);
       try {
         const response = await Fetch.Post<AccountResult>(
-          '/api/auth/resetPassword',
+          CONFIG.AUTH_BASE_PATH + '/resetPassword',
           {
             email,
             newPassword: password,
