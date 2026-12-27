@@ -3151,6 +3151,13 @@
       "showOnHomepage": "Show On Homepage"
     },
     "productAttributeType": {
+      "enabled": "Enabled",
+      "variant": "Use for variants",
+      "selector": "Product selector",
+      "dropdown": "Dropdown",
+      "button": "Buttons",
+      "color": "Color swatches",
+      "image": "Image swatches",
       "visibility": "Shop filter",
       "displayName": "Display name",
       "key": "Permanent key",
@@ -3488,6 +3495,7 @@
   "validation": {
     "productAttributeType": {
       "duplicate": "This key is already taken.",
+      "skuInUse": "Existing SKUs use this type. Keep it enabled as a variant or update those SKUs first.",
       "inUse": "This type is in use. Remove its attribute values before deleting it."
     },
     "requiredField": "This field is required",

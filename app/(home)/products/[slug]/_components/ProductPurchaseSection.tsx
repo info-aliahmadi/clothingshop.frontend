@@ -55,7 +55,7 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
     const matchingVariants = product.variants?.filter(v =>
       selectedOptions.every(([type, option]) =>
         v.productAttributes?.some(
-          attr => attr.attributeType === type && attr.key === option.key,
+          attr => attr.attributeType === type && attr.id === option.id,
         )
       )
     ) ?? [];
@@ -65,6 +65,7 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
     ) ?? matchingVariants[0] ?? null;
 
     setSelectedVariant(matched);
+    setQuantity(current => Math.min(current, Math.max(1, getAvailableStock(matched?.productInventory))));
   }, [product.variants, defaultCheapest]);
 
   const isOutOfStock = !activeVariant || stock <= 0;

@@ -25,7 +25,7 @@ const SelectAttributeType: React.FC<SelectAttributeTypeProps> = ({
 }) => {
 
   const {types, label: typeLabel} = useAttributeTypes();
-  const ids = types.map(type => type.id);
+  const ids = types.filter(type => type.isEnabled || type.id === defaultValue).map(type => type.id);
 
   return (
     <FormControl error={error} key={name} fullWidth>

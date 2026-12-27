@@ -46,8 +46,8 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
 
   const rating = product.approvedTotalReviews > 0 ? product.approvedRatingSum / product.approvedTotalReviews : 0;
   const { cheapestVariant, hasMultipleVariants, minSellPrice, maxSellPrice, totalStock } = getProductPricing(product.variants ?? []);
-  const {label: typeLabel, keyFor} = useAttributeTypes();
-  const listingAttributes = getListingAttributes(product.attributes, keyFor, 4);
+  const {label: typeLabel, keyFor, enabled} = useAttributeTypes();
+  const listingAttributes = getListingAttributes(product.attributes?.filter(a => enabled(a.attributeType)), keyFor, 4);
   const variantAttributes = (cheapestVariant?.productAttributes ?? []).slice(0, 2);
   const primaryCategory = product.categories?.find((c) => Boolean(c?.color?.trim())) ?? product.categories?.find(Boolean);
   const categoryColor = primaryCategory?.color?.trim();

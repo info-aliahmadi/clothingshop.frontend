@@ -160,10 +160,11 @@ export default function ProductAttributes({
   compact = false,
 }: Readonly<ProductAttributesProps>) {
   const t = useTranslations();
-  const {label: typeLabel, keyFor} = useAttributeTypes();
+  const {label: typeLabel, keyFor, enabled, byId} = useAttributeTypes();
   const attributeGroups = useMemo(
-    () => groupProductAttributes(keyFor, attributes),
-    [attributes, keyFor],
+    () => groupProductAttributes(keyFor, attributes?.filter(a => enabled(a.attributeType)))
+      .sort((a,b) => (byId.get(a.type)?.displayOrder ?? 0) - (byId.get(b.type)?.displayOrder ?? 0)),
+    [attributes, keyFor, enabled, byId],
   );
 
   if (attributeGroups.length === 0) return null;

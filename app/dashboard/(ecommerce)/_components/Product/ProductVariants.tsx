@@ -52,29 +52,20 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
     });
   }, [jwt]);
 
-  const {keyFor} = useAttributeTypes();
+  const {byId} = useAttributeTypes();
   const generateVariantSku = useCallback((attributes: ProductAttributeModel[]): string => {
     const baseSku = values.sku?.trim() || '';
     const parts: string[] = [];
     if (baseSku) parts.push(baseSku);
 
-    const ordered = [
-      'size', 'color', 'pattern', 'material', 'height', 'length', 'width', 'weight',
-      'brand', 'model', 'agerange', 'occasion', 'gender',
-    ].map(key => attributes.find(a => keyFor(a.attributeType) === key));
-
+    const ordered = [...attributes].sort((a,b) =>
+      (byId.get(a.attributeType)?.displayOrder ?? a.attributeType) -
+      (byId.get(b.attributeType)?.displayOrder ?? b.attributeType));
     for (const attr of ordered) {
-      if (attr?.key) parts.push(attr.key);
+      if (attr.key) parts.push(attr.key);
     }
-
-    for (const attr of attributes) {
-      if (attr?.key && !ordered.includes(attr) && !parts.includes(attr.key)) {
-        parts.push(attr.key);
-      }
-    }
-
     return parts.join('-');
-  }, [values.sku, keyFor]);
+  }, [values.sku, byId]);
 
   const createDefaultVariant = (): ProductVariantWithKey => {
     const nextIndex = (variants.length || 0) + 1;
@@ -252,7 +243,7 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
 
               {/* Attributes */}
               <Grid size={12} sx={{ mt: 2 }}>
-                <SelectProductAttribute
+                <SelectProductAttribute variantOnly
                   defaultValues={variant.productAttributes?.map((a: ProductAttributeModel) => a.id) || []}
                   id={`variant-attributes-${index}`}
                   name={`variant-attributes-${index}`}

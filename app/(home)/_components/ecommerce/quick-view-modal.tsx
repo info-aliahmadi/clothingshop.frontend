@@ -280,7 +280,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
               const matchingVariants = product.variants?.filter(v =>
                 selectedOptions.every(([type, option]) =>
                   v.productAttributes?.some(
-                    attr => attr.attributeType === type && attr.key === option.key,
+                    attr => attr.attributeType === type && attr.id === option.id,
                   )
                 )
               ) ?? [];
@@ -289,6 +289,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
                 v => getAvailableStock(v.productInventory) > 0,
               ) ?? matchingVariants[0] ?? null;
               setSelectedVariant(matched);
+              setQuantity(current => Math.min(current, Math.max(1, getAvailableStock(matched?.productInventory))));
             }}
           />
 

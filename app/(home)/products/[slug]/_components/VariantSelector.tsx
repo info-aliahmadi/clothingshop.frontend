@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ProductAttributeDisplayModel from '../../../_types/Product/ProductAttributeDisplayModel';
 import { getCheapestVariant } from '../../../_types/Product/ProductDisplayModel';
-import {variantTypes} from '../../../_lib/catalog-policy';
 import type AttributeType from '@root/app/types/enums/AttributeType';
 import { SizeGuideModal } from '@root/app/(home)/_components/ecommerce/size-guide-modal';
 import { Ruler } from 'lucide-react';
@@ -22,7 +21,7 @@ interface VariantOption {
 interface AttributeTypeConfig {
   type: AttributeType;
 
-  style: 'color' | 'button';
+  style: number;
 }
 
 interface VariantSelectorProps {
@@ -119,9 +118,11 @@ function computeAutoSelection(
     return partial;
   }
 
-  // Find the first variant that matches the changed type's new value
+  const preceding = orderedTypes.slice(0, orderedTypes.indexOf(changedType));
   const matchingVariant = variants.find(v =>
     getAvailableStock(v.productInventory) > 0 &&
+    preceding.every(type => !partial.get(type) ||
+      v.productAttributes?.some(a => a.attributeType === type && a.key === partial.get(type)?.key)) &&
     v.productAttributes?.some(
       attr => attr.attributeType === changedType && attr.key === newValue.key,
     )
@@ -134,7 +135,8 @@ function computeAutoSelection(
       const matchAttr = matchingVariant.productAttributes?.find(
         attr => attr.attributeType === type
       );
-      if (matchAttr) {
+      if (!matchAttr) partial.set(type, null);
+      else {
         const opt = options.find(o => o.key === matchAttr.key);
         if (opt) partial.set(type, opt);
       }
@@ -158,7 +160,7 @@ function computeAutoSelection(
 export default function VariantSelector({ variants, onVariantChange }: Readonly<VariantSelectorProps>) {
   const t = useTranslations();
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
-  const {label: typeLabel, keyFor} = useAttributeTypes();
+  const {label: typeLabel, keyFor, byId} = useAttributeTypes();
   // Derive dimensions from the SKU data even while type names are loading.
   const attributesByType = useMemo(() => {
     const ids = new Set(variants.flatMap(v => (v.productAttributes ?? []).map(a => a.attributeType)));
@@ -170,14 +172,11 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
     return map;
   }, [variants]);
   const configs = useMemo(() => {
-    const priority = (id: number) => {
-      const index = variantTypes.indexOf(keyFor(id));
-      return index < 0 ? variantTypes.length : index;
-    };
-    return [...attributesByType.keys()].sort((a, b) => priority(a) - priority(b)).map<AttributeTypeConfig>(type => ({
-      type, style: keyFor(type) === 'color' ? 'color' : 'button',
-    }));
-  }, [attributesByType, keyFor]);
+    return [...attributesByType.keys()]
+      .filter(id => !byId.has(id) || (byId.get(id)?.isEnabled && byId.get(id)?.isVariant))
+      .sort((a,b) => (byId.get(a)?.displayOrder ?? 0) - (byId.get(b)?.displayOrder ?? 0))
+      .map<AttributeTypeConfig>(type => ({type, style: byId.get(type)?.displayType ?? 2}));
+  }, [attributesByType, byId]);
 
   const [selectedByType, setSelectedByType] = useState<Map<AttributeType, VariantOption | null>>(() => {
     const initial = new Map<AttributeType, VariantOption | null>();
@@ -185,7 +184,7 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
     for (const [type, options] of attributesByType) {
       const matchAttr = cheapest?.productAttributes?.find(attr => attr.attributeType === type);
       const matchOpt = matchAttr ? options.find(o => o.key === matchAttr.key) : null;
-      initial.set(type, matchOpt ?? options[0] ?? null);
+      initial.set(type, matchOpt ?? null);
     }
     return initial;
   });
@@ -197,7 +196,7 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
       for (const [type, options] of attributesByType) {
         const matchAttr = cheapest?.productAttributes?.find(attr => attr.attributeType === type);
         const matchOpt = matchAttr ? options.find(o => o.key === matchAttr.key) : null;
-        initial.set(type, matchOpt ?? options[0] ?? null);
+        initial.set(type, matchOpt ?? null);
       }
       return initial;
     });
@@ -226,7 +225,15 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
         const selected = selectedByType.get(config.type) ?? null;
         const label = typeLabel(config.type);
 
-        if (config.style === 'color') {
+        const available = getAvailableKeys(variants, selectedByType, orderedTypes, config.type);
+        const choose = (opt: VariantOption) => {
+          if (!available.has(opt.key)) return;
+          const next = computeAutoSelection(variants, attributesByType, orderedTypes, selectedByType, config.type, opt);
+          setSelectedByType(next);
+          onVariantChange?.(next);
+        };
+
+        if (config.style === 3) {
           return (
             <div key={config.type} className="mt-5">
               <div className="flex items-center gap-2 mb-2.5">
@@ -236,25 +243,20 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
               </div>
               <div className="flex gap-2 flex-wrap">
                 {options.map((opt) => {
-                  const available = getAvailableKeys(variants, selectedByType, orderedTypes, config.type);
                   const isAvailable = available.has(opt.key);
                   return (
                     <button
                       type='button'
                       key={opt.id}
-                      onClick={() => {
-                        if (!isAvailable) return;
-                        const next = computeAutoSelection(variants, attributesByType, orderedTypes, selectedByType, config.type, opt);
-                        setSelectedByType(next);
-                        onVariantChange?.(next);
-                      }}
+                      aria-pressed={selected?.id === opt.id}
+                      onClick={() => choose(opt)}
                       className={`w-8 h-8 rounded-full border-2 transition-all duration-200 ${!isAvailable
                         ? 'opacity-30 cursor-not-allowed border-ecommerce-border'
                         : selected?.id === opt.id
                           ? 'border-ecommerce-red ring-2 ring-ecommerce-red/20 scale-120 hover:scale-120'
                           : 'border-ecommerce-border hover:border-ecommerce-text-muted hover:scale-120'
                         }`}
-                      style={{ backgroundColor: 'var(--' + opt.key + ')' }}
+                      style={{ backgroundColor: 'var(--' + opt.key + ', ' + opt.key + ')' }}
                       aria-label={opt.displayName}
                       title={opt.displayName}
                       disabled={!isAvailable}
@@ -289,20 +291,27 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
                 )
               }
             </div>
-            <div className="flex gap-2 flex-wrap">
+            {config.style === 1 ? (
+              <select aria-label={label} value={selected?.id ?? ''}
+                className="w-full rounded-lg border border-ecommerce-border p-2 text-sm"
+                onChange={event => {
+                  const option = options.find(o => o.id === Number(event.target.value));
+                  if (option) choose(option);
+                }}>
+                {!selected && <option value="" disabled>—</option>}
+                {options.map(opt => <option key={opt.id} value={opt.id} disabled={!available.has(opt.key)}>
+                  {opt.displayName}
+                </option>)}
+              </select>
+            ) : <div className="flex gap-2 flex-wrap">
               {options.map((opt) => {
-                const available = getAvailableKeys(variants, selectedByType, orderedTypes, config.type);
                 const isAvailable = available.has(opt.key);
                 return (
                   <button
                     type='button'
                     key={opt.id}
-                    onClick={() => {
-                      if (!isAvailable) return;
-                      const next = computeAutoSelection(variants, attributesByType, orderedTypes, selectedByType, config.type, opt);
-                      setSelectedByType(next);
-                      onVariantChange?.(next);
-                    }}
+                    aria-pressed={selected?.id === opt.id}
+                      onClick={() => choose(opt)}
                     className={`h-9 min-w-[36px] px-3 rounded-lg border text-sm font-medium transition-all duration-200 ${!isAvailable
                       ? 'opacity-30 cursor-not-allowed border-ecommerce-border text-ecommerce-text-muted line-through'
                       : selected?.id === opt.id
@@ -311,11 +320,14 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
                       }`}
                     disabled={!isAvailable}
                   >
+                    {config.style === 4 && (opt.imagePreview?.thumbnailFullPath || opt.imagePreview?.fullPath) &&
+                      <img alt="" className="inline-block size-7 rounded object-cover me-2"
+                        src={opt.imagePreview.thumbnailFullPath || opt.imagePreview.fullPath} />}
                     {opt.displayName}
                   </button>
                 );
               })}
-            </div>
+            </div>}
 
             <SizeGuideModal open={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} />
           </div>

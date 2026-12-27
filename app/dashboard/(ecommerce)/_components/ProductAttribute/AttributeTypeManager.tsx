@@ -13,14 +13,14 @@ import {useEffect, useMemo, useState} from 'react';
 import {useSession} from 'next-auth/react';
 import {useTranslations} from 'next-intl';
 import {
-  Typography, Button, Checkbox, DialogActions, DialogContent, DialogTitle,
+  TextField, MenuItem, Typography, Button, Checkbox, DialogActions, DialogContent, DialogTitle,
   FormControlLabel, Stack, Grid, InputLabel, OutlinedInput, FormHelperText, IconButton, Tooltip, Box, LinearProgress,
 } from '@mui/material';
 import {refreshAfterTypeChange, useAttributeTypes, type AttributeTypeDefinition} from '@root/app/types/useAttributeTypes';
 import ProductAttributeService from '../../_service/ProductAttributeService';
 
 const blank: AttributeTypeDefinition = {
-  id: -1, key: '', displayName: '', displayOrder: 0, filterable: true,
+  id: -1, key: '', displayName: '', displayOrder: 0, filterable: true, isEnabled: true, isVariant: false, displayType: 2,
 };
 
 export default function AttributeTypeManager({canManage}: {canManage: boolean}) {
@@ -43,6 +43,8 @@ export default function AttributeTypeManager({canManage}: {canManage: boolean}) 
     {accessorKey: 'displayName', header: t('fields.productAttributeType.displayName'), type: 'string', enableClickToCopy: true},
     {accessorKey: 'key', header: t('fields.productAttributeType.key'), type: 'string', enableClickToCopy: true},
     {accessorKey: 'displayOrder', header: t('fields.productAttributeType.displayOrder'), type: 'number'},
+    {accessorKey: 'isEnabled', header: t('fields.productAttributeType.enabled'), type: 'boolean'},
+    {accessorKey: 'isVariant', header: t('fields.productAttributeType.variant'), type: 'boolean'},
     {accessorKey: 'filterable', header: t('fields.productAttributeType.visibility'), type: 'boolean'},
   ], [t]);
   function select(item: AttributeTypeDefinition, deleting = false) {
@@ -62,7 +64,7 @@ export default function AttributeTypeManager({canManage}: {canManage: boolean}) 
         : await service.saveType({...draft, key: draft.key.trim(), displayName: draft.displayName.trim()});
       if (!result.succeeded) {
         const message = result.status === 503 ? 'validation.productAttributeType.duplicate'
-          : result.status === 502 ? 'validation.productAttributeType.inUse'
+          : result.status === 502 ? (confirm ? 'validation.productAttributeType.inUse' : 'validation.productAttributeType.skuInUse')
           : 'notification.productAttributeType.error';
         setNotify({open: true, type: 'error', description: t(message)});
 
@@ -169,10 +171,26 @@ export default function AttributeTypeManager({canManage}: {canManage: boolean}) 
               </Stack>
             </Grid>
             <Grid size={12}>
+              <FormControlLabel label={t('fields.productAttributeType.enabled')} control={
+                <Checkbox checked={draft.isEnabled} disabled={busy}
+                  onChange={e => setDraft({...draft, isEnabled: e.target.checked})} />
+              } />
+              <FormControlLabel label={t('fields.productAttributeType.variant')} control={
+                <Checkbox checked={draft.isVariant} disabled={busy || !draft.isEnabled}
+                  onChange={e => setDraft({...draft, isVariant: e.target.checked})} />
+              } />
               <FormControlLabel label={t('fields.productAttributeType.filter')} control={
-                <Checkbox checked={draft.filterable} disabled={busy}
+                <Checkbox checked={draft.filterable} disabled={busy || !draft.isEnabled}
                   onChange={e => setDraft({...draft, filterable: e.target.checked})} />
               } />
+            </Grid>
+            <Grid size={12}>
+              <TextField select fullWidth label={t('fields.productAttributeType.selector')}
+                value={draft.displayType} disabled={busy || !draft.isEnabled || !draft.isVariant}
+                onChange={e => setDraft({...draft, displayType: Number(e.target.value)})}>
+                {['dropdown', 'button', 'color', 'image'].map((key, index) =>
+                  <MenuItem key={key} value={index + 1}>{t('fields.productAttributeType.' + key)}</MenuItem>)}
+              </TextField>
             </Grid>
           </Grid>
         )}

@@ -37,8 +37,8 @@ export function ProductCard({
   const image = GetImage(product.imagePreview, true);
   const rating = product.approvedTotalReviews > 0 ? product.approvedRatingSum / product.approvedTotalReviews : 0;
   const { cheapestVariant, hasMultipleVariants, minSellPrice, maxSellPrice, totalStock } = getProductPricing(product.variants ?? []);
-  const {label: typeLabel, keyFor} = useAttributeTypes();
-  const listingAttributes = getListingAttributes(product.attributes, keyFor, 4);
+  const {label: typeLabel, keyFor, enabled} = useAttributeTypes();
+  const listingAttributes = getListingAttributes(product.attributes?.filter(a => enabled(a.attributeType)), keyFor, 4);
   const variantAttributes = (cheapestVariant?.productAttributes ?? []).slice(0, 3);
   const t = useTranslations();
   const { isInWishlist } = useWishlistStore();

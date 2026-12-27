@@ -10,6 +10,9 @@ export interface AttributeTypeDefinition {
   id: number;
   key: string;
   displayName: string;
+  isEnabled: boolean;
+  isVariant: boolean;
+  displayType: number;
   filterable: boolean;
   displayOrder: number;
 }
@@ -17,7 +20,8 @@ export interface AttributeTypeDefinition {
 function indexTypes(types: AttributeTypeDefinition[]) {
   const byId = new Map(types.map(type => [type.id, type]));
   return {
-    types,
+    types, byId,
+    enabled: (id: number) => byId.get(id)?.isEnabled !== false,
     byKey: new Map(types.map(type => [type.key, type])),
     label: (id: number) => byId.get(id)?.displayName ?? '',
     keyFor: (id: number) => byId.get(id)?.key ?? '',

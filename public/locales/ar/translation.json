@@ -3083,6 +3083,13 @@
       "showOnHomepage": "نمایش در صفحه اصلی"
     },
     "productAttributeType": {
+      "enabled": "مفعّل",
+      "variant": "استخدام للمتغيرات",
+      "selector": "طريقة الاختيار",
+      "dropdown": "قائمة منسدلة",
+      "button": "أزرار",
+      "color": "عينات الألوان",
+      "image": "صور",
       "visibility": "فلتر المتجر",
       "displayName": "الاسم المعروض",
       "key": "المفتاح الدائم",
@@ -3379,6 +3386,7 @@
   "validation": {
     "productAttributeType": {
       "duplicate": "المفتاح مستخدم بالفعل.",
+      "skuInUse": "عدّل متغيرات المنتجات المرتبطة بهذه السمة أولاً.",
       "inUse": "هذا النوع مستخدم. احذف قيم الخصائص المرتبطة به أولاً."
     },
     "requiredField": "هذا الحقل مطلوب",

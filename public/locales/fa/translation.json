@@ -3133,6 +3133,13 @@
       "showOnHomepage": "نمایش در صفحه اصلی"
     },
     "productAttributeType": {
+      "enabled": "فعال",
+      "variant": "استفاده برای تنوع",
+      "selector": "نوع انتخاب",
+      "dropdown": "فهرست کشویی",
+      "button": "دکمه",
+      "color": "نمونه رنگ",
+      "image": "تصویر",
       "visibility": "فیلتر فروشگاه",
       "displayName": "نام نمایشی",
       "key": "کلید ثابت",
@@ -3482,6 +3489,7 @@
   "validation": {
     "productAttributeType": {
       "duplicate": "این کلید قبلاً ثبت شده است.",
+      "skuInUse": "ابتدا تنوع‌های محصول مرتبط با این ویژگی را تغییر دهید.",
       "inUse": "این نوع ویژگی در حال استفاده است. ابتدا مقادیر مربوط به آن را حذف کنید."
     },
     "requiredField": "این فیلد الزامی است",

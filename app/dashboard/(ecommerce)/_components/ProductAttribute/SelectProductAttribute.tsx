@@ -18,6 +18,7 @@ import ProductAttributeModel from '@dashboard/(ecommerce)/_types/Product/Product
 import AttributeType from '@root/app/types/enums/AttributeType';
 
 interface SelectProductAttributeProps {
+  variantOnly?: boolean;
   defaultValues: any;
   id: string;
   name: string;
@@ -34,7 +35,7 @@ const ITEM_PADDING_TOP = 8;
 
 
 export default function SelectProductAttribute({
-  defaultValues,
+  variantOnly, defaultValues,
   id,
   name,
   label,
@@ -65,19 +66,22 @@ export default function SelectProductAttribute({
     setValues(defaultValues ?? []);
   }, [JSON.stringify(defaultValues)]);
 
+  const {byId} = useAttributeTypes();
   const groupedOptions = useMemo(() => {
     const groups = new Map<AttributeType, ProductAttributeModel[]>();
 
     options.forEach((option) => {
       const type = option.attributeType;
+      const definition = byId.get(type);
+      if (!values.includes(option.id) && (!definition?.isEnabled || (variantOnly && !definition.isVariant))) return;
       if (!groups.has(type)) {
         groups.set(type, []);
       }
       groups.get(type)!.push(option);
     });
 
-    return Array.from(groups.entries()).sort(([a], [b]) => a - b);
-  }, [options]);
+    return Array.from(groups.entries()).sort(([a], [b]) => (byId.get(a)?.displayOrder ?? a) - (byId.get(b)?.displayOrder ?? b));
+  }, [options, byId, values, variantOnly]);
 
   const {label: getAttributeTypeLabel} = useAttributeTypes();
 
@@ -153,6 +157,7 @@ export default function SelectProductAttribute({
             <MenuItem
               key={'menu-' + name + item.id}
               value={item.id}
+              disabled={variantOnly && !values.includes(item.id) && options.some(o => o.attributeType === item.attributeType && values.includes(o.id))}
               style={getStyles(item.id.toString(), values, theme)}
               sx={{pl: 3}}>
               <span style={{whiteSpace: 'pre-wrap'}}>{item.displayName}</span>
