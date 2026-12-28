@@ -1,6 +1,8 @@
 'use client';
 
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {redirectToFunding, useFunding} from '@(home)/checkout/use-funding';
+
+import {useCallback, useEffect, useState} from 'react';
 import Link from 'next/link';
 import {useSession} from 'next-auth/react';
 import {useTranslations} from 'next-intl';
@@ -136,10 +138,8 @@ export function WalletTab() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [redeemCode, setRedeemCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
-  const [presetAmount, setPresetAmount] = useState<number>(
-    CONFIG.CREDIT_TOPUP_PRESETS[1],
-  );
-  const [customAmount, setCustomAmount] = useState<number | null>(null);
+  const {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount,
+    faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
   const [topUpLoading, setTopUpLoading] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [withdrawals, setWithdrawals] = useState<CreditWithdrawalRequestModel[]>(
@@ -147,14 +147,7 @@ export function WalletTab() {
   );
   const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false);
 
-  const faceValue = useMemo(() => {
-    if (customAmount != null) return Math.round(customAmount);
-    return presetAmount;
-  }, [customAmount, presetAmount]);
 
-  const amountValid =
-    faceValue >= CONFIG.CREDIT_TOPUP_MIN_AMOUNT &&
-    faceValue <= CONFIG.CREDIT_TOPUP_MAX_AMOUNT;
 
   const hasMoreLedger = ledger.length < ledgerTotal;
 
@@ -251,12 +244,12 @@ export function WalletTab() {
       toast.error(
         t('topUpAmountOutOfRange', {
           min: CurrencyViewer(
-            CONFIG.CREDIT_TOPUP_MIN_AMOUNT,
-            CONFIG.DEFAULT_CURRENCY,
+            minimum,
+            currency,
           ),
           max: CurrencyViewer(
-            CONFIG.CREDIT_TOPUP_MAX_AMOUNT,
-            CONFIG.DEFAULT_CURRENCY,
+            maximum,
+            currency,
           ),
         }),
       );
@@ -266,14 +259,9 @@ export function WalletTab() {
     setTopUpLoading(true);
     try {
       const service = new MyOrderService(jwt);
-      const result = await service.createCreditTopUp(faceValue);
+      const result = await service.createCreditTopUp({amount: faceValue, ...route});
       if (result.succeeded && result.data?.redirectUrl) {
-        try {
-          sessionStorage.setItem(CONFIG.PENDING_PAYMENT_KIND_KEY, 'creditTopUp');
-        } catch {
-          /* ignore */
-        }
-        window.location.href = result.data.redirectUrl;
+        redirectToFunding(result.data.redirectUrl, route.paymentProviderId, 'creditTopUp');
         return;
       }
       toast.error(resolveApiMessage(result.message, tApi, t('topUpFailed')));
@@ -312,7 +300,7 @@ export function WalletTab() {
                 <p className="text-2xl font-extrabold text-ecommerce-text-primary">
                   {CurrencyViewer(
                     account?.availableBalance ?? 0,
-                    CONFIG.DEFAULT_CURRENCY,
+                    currency,
                   )}
                 </p>
                 {(account?.reservedBalance ?? 0) > 0 && (
@@ -320,7 +308,7 @@ export function WalletTab() {
                     {t('reserved')}:{' '}
                     {CurrencyViewer(
                       account?.reservedBalance ?? 0,
-                      CONFIG.DEFAULT_CURRENCY,
+                      currency,
                     )}
                   </p>
                 )}
@@ -329,6 +317,7 @@ export function WalletTab() {
                 type="button"
                 variant="outline"
                 className="border-ecommerce-border hover:border-ecommerce-red hover:text-ecommerce-red shrink-0"
+                disabled={currency !== CONFIG.DEFAULT_CURRENCY}
                 onClick={() => setWithdrawDialogOpen(true)}>
                 <ArrowDownToLine className="w-4 h-4 me-1.5" />
                 {t('requestRefund')}
@@ -346,24 +335,25 @@ export function WalletTab() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {paymentInfo && <p role="status" className="mb-2 text-sm font-medium text-ecommerce-text-primary">{paymentInfo}</p>}
           <p className="text-sm text-ecommerce-text-muted">{t('topUpDesc')}</p>
           <div>
             <Label className="text-sm mb-2 block">{t('chooseAmount')}</Label>
             <div className="flex flex-wrap gap-2">
-              {CONFIG.CREDIT_TOPUP_PRESETS.map((preset) => (
+              {presets.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => {
-                    setPresetAmount(preset);
+                    select(preset);
                     setCustomAmount(null);
                   }}
                   className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
-                    customAmount == null && presetAmount === preset
+                    customAmount == null && amount === preset
                       ? 'bg-ecommerce-red text-white border-ecommerce-red'
                       : 'bg-ecommerce-surface-hover border-ecommerce-border text-ecommerce-text-primary hover:border-ecommerce-red/40'
                   }`}>
-                  {CurrencyViewer(preset, CONFIG.DEFAULT_CURRENCY)}
+                  {CurrencyViewer(preset, currency)}
                 </button>
               ))}
             </div>
@@ -372,7 +362,7 @@ export function WalletTab() {
             <Label htmlFor="walletCustomTopUp" className="text-sm mb-1.5 block">
               {t('customAmount')}
             </Label>
-            <CurrencyInput
+            <CurrencyInput currencyType={currency}
               id="walletCustomTopUp"
               value={customAmount}
               onChange={setCustomAmount}
@@ -385,7 +375,7 @@ export function WalletTab() {
             <span className="text-lg font-extrabold text-ecommerce-red">
               {CurrencyViewer(
                 amountValid ? faceValue : 0,
-                CONFIG.DEFAULT_CURRENCY,
+                currency,
               )}
             </span>
           </div>
@@ -481,14 +471,14 @@ export function WalletTab() {
                               {isDebit(tx.transactionType) ? '-' : '+'}
                               {CurrencyViewer(
                                 tx.amount,
-                                CONFIG.DEFAULT_CURRENCY,
+                                currency,
                               )}
                             </p>
                             <p className="text-xs text-ecommerce-text-muted">
                               {t('balanceAfter')}:{' '}
                               {CurrencyViewer(
                                 tx.availableBalanceAfter,
-                                CONFIG.DEFAULT_CURRENCY,
+                                currency,
                               )}
                             </p>
                           </div>
@@ -533,7 +523,7 @@ export function WalletTab() {
                             {isDebit(tx.transactionType) ? '-' : '+'}
                             {CurrencyViewer(
                               tx.amount,
-                              CONFIG.DEFAULT_CURRENCY,
+                              currency,
                             )}
                           </p>
                           <p>
@@ -542,7 +532,7 @@ export function WalletTab() {
                             </span>{' '}
                             {CurrencyViewer(
                               tx.availableBalanceAfter,
-                              CONFIG.DEFAULT_CURRENCY,
+                              currency,
                             )}
                           </p>
                           <p>
@@ -551,7 +541,7 @@ export function WalletTab() {
                             </span>{' '}
                             {CurrencyViewer(
                               tx.reservedBalanceAfter,
-                              CONFIG.DEFAULT_CURRENCY,
+                              currency,
                             )}
                           </p>
 
@@ -639,7 +629,7 @@ export function WalletTab() {
                                   </span>{' '}
                                   {CurrencyViewer(
                                     tx.giftCardInitialValue,
-                                    CONFIG.DEFAULT_CURRENCY,
+                                    currency,
                                   )}
                                 </p>
                               )}
@@ -669,7 +659,7 @@ export function WalletTab() {
                                   </span>{' '}
                                   {CurrencyViewer(
                                     tx.returnRequestedAmount,
-                                    CONFIG.DEFAULT_CURRENCY,
+                                    currency,
                                   )}
                                 </p>
                               )}
@@ -681,7 +671,7 @@ export function WalletTab() {
                                     </span>{' '}
                                     {CurrencyViewer(
                                       tx.returnApprovedAmount,
-                                      CONFIG.DEFAULT_CURRENCY,
+                                      currency,
                                     )}
                                   </p>
                                 )}

@@ -11,7 +11,7 @@ import CurrencyInput from '@(home)/_components/shared/CurrencyInput';
 import CartItem from '@root/app/(home)/_types/Order/CartItem';
 import { GetImage, productPath } from '@(home)/_lib/utils';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
+import {useGateway} from '../gateway';
 import Link from 'next/link';
 import { Badge } from '../../_components/ui/badge';
 import DiscountDisplayModel from '@root/app/(home)/_types/Order/DiscountDisplayModel';
@@ -85,6 +85,8 @@ export function OrderSummary({
   onShowPromoInput,
   onKeyDown,
 }: Readonly<OrderSummaryProps>) {
+  // Keep fees and totals in the currency used to submit this checkout.
+  const gateway = useGateway();
   const t = useTranslations('homepage.paymentPage');
   const displayTotal = payableTotal ?? total;
 
@@ -119,11 +121,11 @@ export function OrderSummary({
                   </p>
                 )}
                 <p className="text-ecommerce-text-muted text-sm">
-                  {t("quantity")} {item.quantity} × {CurrencyViewer(item.variant.sellPrice, CONFIG.DEFAULT_CURRENCY)}
+                  {t("quantity")} {item.quantity} × {CurrencyViewer(item.variant.sellPrice, gateway.currency)}
                 </p>
               </div>
               <span className="text-sm font-bold text-ecommerce-text-primary shrink-0">
-                {CurrencyViewer((item.variant.sellPrice * item.quantity), CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer((item.variant.sellPrice * item.quantity), gateway.currency)}
               </span>
             </div>
           ))}
@@ -178,7 +180,7 @@ export function OrderSummary({
                     </span>
                     {discount.maximumDiscountAmount != null && discount.maximumDiscountAmount > 0 && (
                       <span className="text-xs text-ecommerce-emerald/70 mx-1">
-                        {t("maxDiscount")} {CurrencyViewer(discount.maximumDiscountAmount, CONFIG.DEFAULT_CURRENCY)}
+                        {t("maxDiscount")} {CurrencyViewer(discount.maximumDiscountAmount, gateway.currency)}
                       </span>
                     )}
                   </>
@@ -201,13 +203,13 @@ export function OrderSummary({
         <div className="space-y-2.5 text-sm">
           <div className="flex justify-between">
             <span className="text-ecommerce-text-muted">{t('subtotal')}</span>
-            <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(subtotal, CONFIG.DEFAULT_CURRENCY)}</span>
+            <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(subtotal, gateway.currency)}</span>
           </div>
           {/* {savings > 0 && (
             <div className="flex justify-between">
               <span className="text-ecommerce-emerald">{t('youSave')}</span>
               <span className="font-medium text-ecommerce-emerald">
-                -{CurrencyViewer(savings, CONFIG.DEFAULT_CURRENCY)}
+                -{CurrencyViewer(savings, gateway.currency)}
               </span>
             </div>
           )} */}
@@ -218,7 +220,7 @@ export function OrderSummary({
                 <span className="text-ecommerce-emerald">{t('shippingIsFree')}</span>
               ) : payShippingNow ? (
                 <span className="text-end">
-                  <span className="block">{CurrencyViewer(shippingCost, CONFIG.DEFAULT_CURRENCY)}</span>
+                  <span className="block">{CurrencyViewer(shippingCost, gateway.currency)}</span>
                   <span className="block text-xs font-normal text-ecommerce-text-muted">{t('payShippingNow')}</span>
                 </span>
               ) : (
@@ -228,13 +230,13 @@ export function OrderSummary({
           </div>
           {tax > 0 && <div className="flex justify-between">
             <span className="text-ecommerce-text-muted">{t('tax')}</span>
-            <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(tax, CONFIG.DEFAULT_CURRENCY)}</span>
+            <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(tax, gateway.currency)}</span>
           </div>}
           {discountAmount > 0 && (
             <div className="flex justify-between">
               <span className="text-ecommerce-emerald">{t('discount')}</span>
               <span className="font-medium text-ecommerce-emerald">
-                -{CurrencyViewer(discountAmount, CONFIG.DEFAULT_CURRENCY)}
+                -{CurrencyViewer(discountAmount, gateway.currency)}
               </span>
             </div>
           )}
@@ -248,11 +250,11 @@ export function OrderSummary({
                   className="mt-0.5 rounded border-ecommerce-border"
                 />
                 <span className="text-xs text-ecommerce-text-primary">
-                  {CONFIG.GIFT_WRAP_CHARGE_ENABLED
+                  {gateway.giftWrapAmount > 0
                     ? t('giftWrapPaid', {
                         amount: CurrencyViewer(
-                          CONFIG.GIFT_WRAP_AMOUNT,
-                          CONFIG.DEFAULT_CURRENCY,
+                          gateway.giftWrapAmount,
+                          gateway.currency,
                         ),
                       })
                     : t('giftWrapFree')}
@@ -265,7 +267,7 @@ export function OrderSummary({
               <span className="text-ecommerce-text-muted">{t('giftWrap')}</span>
               <span className="font-medium text-ecommerce-text-primary">
                 {giftWrapCost > 0 ? (
-                  CurrencyViewer(giftWrapCost, CONFIG.DEFAULT_CURRENCY)
+                  CurrencyViewer(giftWrapCost, gateway.currency)
                 ) : (
                   <span className="text-ecommerce-emerald">{t('giftWrapFreeLabel')}</span>
                 )}
@@ -287,13 +289,13 @@ export function OrderSummary({
                     {t('applyStoreCredit', {
                       balance: CurrencyViewer(
                         storeCreditBalance,
-                        CONFIG.DEFAULT_CURRENCY,
+                        gateway.currency,
                       ),
                     })}
                   </span>
                 </label>
                 {applyStoreCredit && onStoreCreditInputChange && (
-                  <CurrencyInput
+                  <CurrencyInput currencyType={gateway.currency}
                     value={storeCreditInput}
                     onChange={onStoreCreditInputChange}
                     placeholder={t('storeCreditAmountPlaceholder')}
@@ -306,7 +308,7 @@ export function OrderSummary({
             <div className="flex justify-between">
               <span className="text-ecommerce-emerald">{t('storeCredit')}</span>
               <span className="font-medium text-ecommerce-emerald">
-                -{CurrencyViewer(storeCreditAmount, CONFIG.DEFAULT_CURRENCY)}
+                -{CurrencyViewer(storeCreditAmount, gateway.currency)}
               </span>
             </div>
           )}
@@ -314,7 +316,7 @@ export function OrderSummary({
           <div className="flex justify-between">
             <span className="text-base font-bold text-ecommerce-text-primary">{t('total')}</span>
             <span className="text-xl font-extrabold text-ecommerce-red">
-              {CurrencyViewer(displayTotal, CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(displayTotal, gateway.currency)}
             </span>
           </div>
         </div>
@@ -322,7 +324,7 @@ export function OrderSummary({
         {baseShippingCost > 0 && payShippingNow && subtotal > 0 && (
           <p className="text-xs text-ecommerce-text-muted text-center">
             {t('shippingNote', {
-              amount: CurrencyViewer(CONFIG.FREE_SHIPPING_THRESHOLD, CONFIG.DEFAULT_CURRENCY),
+              amount: CurrencyViewer(gateway.freeShippingThreshold, gateway.currency),
             })}
           </p>
         )}

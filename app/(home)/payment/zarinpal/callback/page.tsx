@@ -1,5 +1,7 @@
 'use client';
 
+import {confirmFunding} from '../../funding-callback';
+
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -79,54 +81,8 @@ export default function ZarinpalCallbackPage() {
       try {
         const orderService = new MyOrderService(session.user.accessToken);
 
-        if (pendingKind === 'giftCard') {
-          const result = await orderService.confirmGiftCardPurchase({
-            authority: trackingCode,
-            status: paymentStatus,
-          });
-          clearPendingPaymentKind();
-
-          if (result.succeeded && result.data?.succeeded && result.data.giftCard) {
-            const params = new URLSearchParams({
-              result: 'success',
-              giftCardId: String(result.data.giftCard.id),
-              code: result.data.giftCard.code,
-              amount: String(result.data.giftCard.initialValue),
-            });
-            router.replace(`/gift-cards?${params.toString()}`);
-            return;
-          }
-
-          const failParams = new URLSearchParams({result: 'failed'});
-          if (result.message) failParams.set('message', result.message);
-          router.replace(`/gift-cards?${failParams.toString()}`);
-          return;
-        }
-
-        if (pendingKind === 'creditTopUp') {
-          const result = await orderService.confirmCreditTopUp({
-            authority: trackingCode,
-            status: paymentStatus,
-          });
-          clearPendingPaymentKind();
-
-          if (result.succeeded && result.data?.succeeded) {
-            const params = new URLSearchParams({
-              result: 'success',
-              topUpId: String(result.data.topUpId),
-              amount: String(result.data.amount ?? 0),
-              balance: String(result.data.availableBalance ?? 0),
-            });
-            if (result.data.paymentTrackingCode) {
-              params.set('tracking', result.data.paymentTrackingCode);
-            }
-            router.replace(`/wallet?${params.toString()}`);
-            return;
-          }
-
-          const failParams = new URLSearchParams({result: 'failed'});
-          if (result.message) failParams.set('message', result.message);
-          router.replace(`/wallet?${failParams.toString()}`);
+        if (pendingKind === 'giftCard' || pendingKind === 'creditTopUp') {
+          router.replace(await confirmFunding(orderService, pendingKind, trackingCode, paymentStatus));
           return;
         }
 

@@ -45,6 +45,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
   const mounted = useMounted();
 
   const rating = product.approvedTotalReviews > 0 ? product.approvedRatingSum / product.approvedTotalReviews : 0;
+  // Sale prices and savings use the same catalog currency as the variant range.
   const { cheapestVariant, hasMultipleVariants, minSellPrice, maxSellPrice, totalStock } = getProductPricing(product.variants ?? []);
   const {label: typeLabel, keyFor, enabled} = useAttributeTypes();
   const listingAttributes = getListingAttributes(product.attributes?.filter(a => enabled(a.attributeType)), keyFor, 4);
@@ -334,20 +335,20 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                   <div className="flex flex-wrap items-baseline gap-1.5">
                     {hasMultipleVariants ? (
                       <span className="text-sm font-bold text-ecommerce-text-primary sm:text-base">
-                        {CurrencyViewer(minSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                        {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
                         <span className="mx-0.5 text-ecommerce-text-muted">–</span>
-                        {CurrencyViewer(maxSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                        {CurrencyViewer(maxSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
                       </span>
                     ) : (
                       <>
                         <span className="text-base font-bold text-ecommerce-text-primary sm:text-lg">
-                          {CurrencyViewer(minSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                          {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
                         </span>
                         {cheapestVariant &&
                           cheapestVariant.oldSellPrice > 0 &&
                           cheapestVariant.oldSellPrice > cheapestVariant.sellPrice && (
                             <span className="text-xs text-ecommerce-text-muted line-through sm:text-sm">
-                              {CurrencyViewer(cheapestVariant.oldSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                              {CurrencyViewer(cheapestVariant.oldSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
                             </span>
                           )}
                       </>
@@ -356,7 +357,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                   {!hasMultipleVariants && savings > 0 && (
                     <span className="text-xs font-medium text-ecommerce-emerald">
                       {t('homepage.common.saveAmount', {
-                        amount: CurrencyViewer(savings, CONFIG.DEFAULT_CURRENCY),
+                        amount: CurrencyViewer(savings, product.currencyType || CONFIG.DEFAULT_CURRENCY),
                       })}
                     </span>
                   )}
@@ -372,7 +373,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                       return maxSavings > 0 ? (
                         <span className="text-xs font-medium text-ecommerce-emerald">
                           {t('homepage.common.saveFrom', {
-                            amount: CurrencyViewer(maxSavings, CONFIG.DEFAULT_CURRENCY),
+                            amount: CurrencyViewer(maxSavings, product.currencyType || CONFIG.DEFAULT_CURRENCY),
                           })}
                         </span>
                       ) : null;

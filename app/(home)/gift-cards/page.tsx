@@ -1,6 +1,8 @@
 'use client';
 
-import {Suspense, useCallback, useEffect, useMemo, useState} from 'react';
+import {redirectToFunding, useFunding} from '@(home)/checkout/use-funding';
+
+import {Suspense, useCallback, useEffect, useState} from 'react';
 import Link from 'next/link';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useSession} from 'next-auth/react';
@@ -55,9 +57,8 @@ function GiftCardsPageInner() {
   const searchParams = useSearchParams();
   const {data: session, status} = useSession();
 
-  const [amount, setAmount] = useState<number>(CONFIG.GIFT_CARD_PRESETS[1]);
-  /** null = using a preset chip; number = custom typed amount */
-  const [customAmount, setCustomAmount] = useState<number | null>(null);
+  const {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount,
+    faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
   const [recipientEmail, setRecipientEmail] = useState('');
   const [recipientMessage, setRecipientMessage] = useState('');
   const [purchasing, setPurchasing] = useState(false);
@@ -68,14 +69,7 @@ function GiftCardsPageInner() {
   const [issuedCard, setIssuedCard] = useState<GiftCardModel | null>(null);
   const [paymentFailed, setPaymentFailed] = useState(false);
 
-  const faceValue = useMemo(() => {
-    if (customAmount != null) return Math.round(customAmount);
-    return amount;
-  }, [amount, customAmount]);
 
-  const amountValid =
-    faceValue >= CONFIG.GIFT_CARD_MIN_AMOUNT &&
-    faceValue <= CONFIG.GIFT_CARD_MAX_AMOUNT;
 
   // Handle return from payment callback (?result=success&giftCardId=…)
   useEffect(() => {
@@ -89,19 +83,7 @@ function GiftCardsPageInner() {
 
     if (result === 'success' && session?.user?.accessToken) {
       const giftCardId = Number(searchParams.get('giftCardId') || 0);
-      const code = searchParams.get('code');
-      if (code) {
-        setIssuedCard({
-          id: giftCardId || 0,
-          code,
-          initialValue: Number(searchParams.get('amount') || 0),
-          remainingValue: Number(searchParams.get('amount') || 0),
-          currencyType: CONFIG.DEFAULT_CURRENCY,
-          status: 0,
-          createdOnUtc: new Date().toISOString(),
-        });
-        return;
-      }
+      // Retrieve the actual issued card and its currency from the authenticated API.
       if (giftCardId > 0) {
         const service = new MyOrderService(session.user.accessToken);
         service.getMyGiftCardById(giftCardId).then((res) => {
@@ -125,8 +107,8 @@ function GiftCardsPageInner() {
     }
     if (!amountValid) {
       toast.error(t('amountOutOfRange', {
-        min: CurrencyViewer(CONFIG.GIFT_CARD_MIN_AMOUNT, CONFIG.DEFAULT_CURRENCY),
-        max: CurrencyViewer(CONFIG.GIFT_CARD_MAX_AMOUNT, CONFIG.DEFAULT_CURRENCY),
+        min: CurrencyViewer(minimum, currency),
+        max: CurrencyViewer(maximum, currency),
       }));
       return;
     }
@@ -136,18 +118,14 @@ function GiftCardsPageInner() {
     try {
       const service = new MyOrderService(session.user.accessToken);
       const result = await service.purchaseGiftCard({
+        ...route,
         amount: faceValue,
         recipientEmail: recipientEmail.trim() || null,
         recipientMessage: recipientMessage.trim() || null,
       });
 
       if (result.succeeded && result.data?.redirectUrl) {
-        try {
-          sessionStorage.setItem(CONFIG.PENDING_PAYMENT_KIND_KEY, 'giftCard');
-        } catch {
-          /* ignore */
-        }
-        window.location.href = result.data.redirectUrl;
+        redirectToFunding(result.data.redirectUrl, route.paymentProviderId, 'giftCard');
         return;
       }
 
@@ -180,7 +158,7 @@ function GiftCardsPageInner() {
         toast.success(t('redeemSuccess', {
           balance: CurrencyViewer(
             result.data.availableBalance,
-            CONFIG.DEFAULT_CURRENCY,
+            currency,
           ),
         }));
         setRedeemCode('');
@@ -265,7 +243,7 @@ function GiftCardsPageInner() {
                       <strong>
                         {CurrencyViewer(
                           issuedCard.initialValue,
-                          CONFIG.DEFAULT_CURRENCY,
+                          issuedCard.currencyType,
                         )}
                       </strong>
                     </p>
@@ -290,14 +268,15 @@ function GiftCardsPageInner() {
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div>
+                    {paymentInfo && <p role="status" className="mb-2 text-sm font-medium text-ecommerce-text-primary">{paymentInfo}</p>}
                     <Label className="text-sm mb-2 block">{t('chooseAmount')}</Label>
                     <div className="flex flex-wrap gap-2">
-                      {CONFIG.GIFT_CARD_PRESETS.map((preset) => (
+                      {presets.map((preset) => (
                         <button
                           key={preset}
                           type="button"
                           onClick={() => {
-                            setAmount(preset);
+                            select(preset);
                             setCustomAmount(null);
                           }}
                           className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
@@ -305,7 +284,7 @@ function GiftCardsPageInner() {
                               ? 'bg-ecommerce-red text-white border-ecommerce-red'
                               : 'bg-ecommerce-surface-hover border-ecommerce-border text-ecommerce-text-primary hover:border-ecommerce-red/40'
                           }`}>
-                          {CurrencyViewer(preset, CONFIG.DEFAULT_CURRENCY)}
+                          {CurrencyViewer(preset, currency)}
                         </button>
                       ))}
                     </div>
@@ -315,7 +294,7 @@ function GiftCardsPageInner() {
                     <Label htmlFor="customAmount" className="text-sm mb-1.5 block">
                       {t('customAmount')}
                     </Label>
-                    <CurrencyInput
+                    <CurrencyInput currencyType={currency}
                       id="customAmount"
                       value={customAmount}
                       onChange={setCustomAmount}
@@ -325,12 +304,12 @@ function GiftCardsPageInner() {
                     <p className="text-xs text-ecommerce-text-muted mt-1.5">
                       {t('amountRange', {
                         min: CurrencyViewer(
-                          CONFIG.GIFT_CARD_MIN_AMOUNT,
-                          CONFIG.DEFAULT_CURRENCY,
+                          minimum,
+                          currency,
                         ),
                         max: CurrencyViewer(
-                          CONFIG.GIFT_CARD_MAX_AMOUNT,
-                          CONFIG.DEFAULT_CURRENCY,
+                          maximum,
+                          currency,
                         ),
                       })}
                     </p>
@@ -375,7 +354,7 @@ function GiftCardsPageInner() {
                     <span className="text-xl font-extrabold text-ecommerce-red">
                       {CurrencyViewer(
                         amountValid ? faceValue : 0,
-                        CONFIG.DEFAULT_CURRENCY,
+                        currency,
                       )}
                     </span>
                   </div>

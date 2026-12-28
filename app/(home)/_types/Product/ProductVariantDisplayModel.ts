@@ -5,6 +5,8 @@ import ProductAttributeDisplayModel from "./ProductAttributeDisplayModel";
  * Represents a product variant with its own inventory and attributes.
  */
 export default interface ProductVariantDisplayModel {
+  // Optional for carts cached before the API included variant currencies.
+  currencyType?: import('@root/app/types/enums/CurrencyTypes').default;
   /**
    * The ID of the Product Variant record.
    */

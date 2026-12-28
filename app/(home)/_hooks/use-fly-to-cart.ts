@@ -16,10 +16,11 @@ export function useFlyToCart() {
   const { addItem: addItemStore } = useCartStore();
   const jwt = useCartStore((s) => s.jwt);
 
+  // The toast receives a cart item without the parent product, so use its variant currency.
   const showAddedToast = useCallback(
     (cartItem: CartItem) => {
       toast.success(t('itemAdded', { name: cartItem.name }), {
-        description: `${CurrencyViewer(cartItem.variant.sellPrice, CONFIG.DEFAULT_CURRENCY)}`,
+        description: `${CurrencyViewer(cartItem.variant.sellPrice, cartItem.variant.currencyType || CONFIG.DEFAULT_CURRENCY)}`,
         action: {
           label: t('viewCart'),
           onClick: () => useCartStore.getState().setCartOpen(true),

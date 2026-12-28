@@ -48,6 +48,7 @@ import PaymentMethod from '@root/app/types/enums/PaymentMethod';
 import { Locale } from '@root/locales/Language';
 import { resolveLocale } from '@root/utils/resolver';
 import DiscountDisplayModel from '../_types/Order/DiscountDisplayModel';
+import {GatewayContext, useCheckoutGateway} from './gateway';
 import CONFIG from '@root/config';
 
 /* ──────────────────────────────────────────────────────────────── */
@@ -224,9 +225,12 @@ function CheckoutPageInner() {
   });
 
   // Payment form
-  const [payment, setPayment] = useState<PaymentForm>({
-    method: checkoutPersist.paymentMethod ?? PaymentMethod.CreditCard
-  });
+  const {gateway, loading: gatewayLoading} = useCheckoutGateway(session?.user?.accessToken);
+  // Ignore any previous provider saved in the cart. The null-method guard below blocks submission.
+  const payment = useMemo<PaymentForm>(() => ({
+    method: gateway.method,
+    provider: gateway.provider,
+  }), [gateway.method, gateway.provider]);
 
   // Address form state
   const [addrForm, setAddrForm] = useState<AddressModel>({
@@ -256,7 +260,7 @@ function CheckoutPageInner() {
     }
   }, [checkoutPersist.currentStep, hasPendingPaymentResult]);
 
-  // Handle bank payment callback result (from /payment/zarinpal/callback)
+  // Handle the result after the gateway return page confirms the order.
   useEffect(() => {
     if (paymentResultHandledRef.current) return;
 
@@ -409,17 +413,6 @@ function CheckoutPageInner() {
     [checkoutPersist.setCheckoutPersist],
   );
 
-  // Payment field setter
-  const setPaymentField = useCallback(
-    (field: keyof PaymentForm, value: PaymentMethod) => {
-      setPayment((prev) => ({ ...prev, [field]: value }));
-      if (field === 'method') {
-        checkoutPersist.setCheckoutPersist({ paymentMethod: value });
-      }
-    },
-    [checkoutPersist.setCheckoutPersist],
-  );
-
   /* ── Calculations ─────────────────────────────────────────── */
   // Free shipping uses (subtotal − discount), matching OrderService.CreateOrder.
   const subtotal = totalPrice();
@@ -436,15 +429,16 @@ function CheckoutPageInner() {
 
   const amountAfterDiscount = subtotal - discountAmount;
   const baseShippingCost =
-    amountAfterDiscount >= CONFIG.FREE_SHIPPING_THRESHOLD
+    amountAfterDiscount >= gateway.freeShippingThreshold
       ? 0
-      : CONFIG.SHIPPING_COST;
+      : gateway.shippingCost;
   const shippingCost = payShippingNow ? baseShippingCost : 0;
   const giftWrapCost =
-    giftWrap && CONFIG.GIFT_WRAP_CHARGE_ENABLED ? CONFIG.GIFT_WRAP_AMOUNT : 0;
+    giftWrap ? gateway.giftWrapAmount : 0;
   const total = amountAfterDiscount + shippingCost + tax + giftWrapCost;
 
-  const storeCreditAllowed = payment.method !== PaymentMethod.CashOnDelivery;
+  // The balance API returns only the wallet for the current shop currency.
+  const storeCreditAllowed = gateway.method === PaymentMethod.Online;
 
   const storeCreditAmount = useMemo(() => {
     if (!applyStoreCredit || !storeCreditAllowed || storeCreditBalance <= 0) {
@@ -454,9 +448,9 @@ function CheckoutPageInner() {
       storeCreditInput == null ? storeCreditBalance : storeCreditInput;
     if (!Number.isFinite(requested) || requested <= 0) return 0;
     return Math.min(
-      Math.round(requested),
-      Math.round(storeCreditBalance),
-      Math.round(total),
+      requested,
+      storeCreditBalance,
+      total,
     );
   }, [
     applyStoreCredit,
@@ -486,7 +480,7 @@ function CheckoutPageInner() {
     service.getStoreCreditBalance().then((res) => {
       if (cancelled) return;
       if (res.succeeded && res.data) {
-        setStoreCreditBalance(res.data.availableBalance ?? 0);
+        setStoreCreditBalance(res.data.currencyType === gateway.currency ? res.data.availableBalance : 0);
       } else {
         setStoreCreditBalance(0);
       }
@@ -496,7 +490,7 @@ function CheckoutPageInner() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.accessToken]);
+  }, [session?.user?.accessToken, gateway.currency]);
 
   const handlePayShippingNowChange = useCallback((value: boolean) => {
     checkoutPersist.setCheckoutPersist({ payShippingNow: value });
@@ -649,6 +643,8 @@ function CheckoutPageInner() {
       shippingMethodId: order.shippingMethodId ?? null,
       payShippingNow: order.payShippingNow,
       paymentMethodId: order.paymentMethodId ?? null,
+      // Prevent retrying a pending order with another processor.
+      paymentProviderId: order.paymentProviderId ?? null,
       recipientName: order.recipientName ?? null,
       recipientEmail: order.recipientEmail ?? null,
       recipientPhone: order.recipientPhone ?? null,
@@ -780,17 +776,20 @@ function CheckoutPageInner() {
           }
         } else {
           toast.error(result.message || t('cancelOrderFailed'));
+          return false;
         }
       } catch {
         toast.error(t('cancelOrderFailed'));
-      } finally {
-        clearPendingOrderLocally();
+        return false;
       }
+      clearPendingOrderLocally();
+      return true;
     },
     [clearPendingOrderLocally, isPendingOrderGone, t, session?.user?.accessToken],
   );
 
   const handlePlaceOrder = useCallback(async () => {
+    if (gateway.method == null) return;
     if (!session?.user?.accessToken) {
       toast.error(t('loginRequired'));
       router.push('/login?callbackUrl=/checkout');
@@ -841,13 +840,14 @@ function CheckoutPageInner() {
           ? orderService.calculateDiscount(discountModel, orderItems)
           : 0;
       const syncedAfterDiscount = syncedSubtotal - syncedDiscount;
+      // Recalculate shipping from the refreshed cart using the same terms shown during review.
       const syncedBaseShipping =
-        syncedAfterDiscount >= CONFIG.FREE_SHIPPING_THRESHOLD
+        syncedAfterDiscount >= gateway.freeShippingThreshold
           ? 0
-          : CONFIG.SHIPPING_COST;
+          : gateway.shippingCost;
       const syncedShippingCost = payShippingNow ? syncedBaseShipping : 0;
       const syncedGiftWrapCost =
-        giftWrap && CONFIG.GIFT_WRAP_CHARGE_ENABLED ? CONFIG.GIFT_WRAP_AMOUNT : 0;
+        giftWrap ? gateway.giftWrapAmount : 0;
       const syncedTotal =
         syncedAfterDiscount + syncedShippingCost + syncedGiftWrapCost;
 
@@ -861,19 +861,20 @@ function CheckoutPageInner() {
       ].filter(Boolean);
 
       const creditForOrder =
-        payment.method === PaymentMethod.CashOnDelivery
+        !storeCreditAllowed
           ? 0
           : Math.min(
               storeCreditAmount,
-              Math.round(storeCreditBalance),
-              Math.round(syncedTotal),
+              storeCreditBalance,
+              syncedTotal,
             );
 
       const order: CreateOrderRequest = {
         addressId: shipping.addressId || null,
         shippingMethodId: ShippingMethod.Ground,
         payShippingNow: payShippingNow,
-        paymentMethodId: payment.method,
+        paymentMethodId: gateway.method,
+        paymentProviderId: gateway.provider,
         orderNote: shippingNoteParts.join('\n') || '',
         discountId: discountModel?.id ?? null,
         finalPrice: syncedTotal,
@@ -913,7 +914,8 @@ function CheckoutPageInner() {
           toast.message(t('pendingOrderExpired'));
         } else {
           // Checkout changed → cancel old order (release reservation) then create a new one
-          await cancelPendingOrder(pendingOrderId, 'changed');
+          // Keep the old order reference if cancellation fails so a disputed capture cannot trigger a new order.
+          if (!await cancelPendingOrder(pendingOrderId, 'changed')) return;
         }
       }
 
@@ -968,7 +970,8 @@ function CheckoutPageInner() {
   }, [
     session,
     shipping,
-    payment,
+    gateway,
+    storeCreditAllowed,
     payShippingNow,
     giftWrap,
     items,
@@ -1055,7 +1058,7 @@ function CheckoutPageInner() {
   ]);
 
   /* ── Auth Loading / Redirect ──────────────────────────────────── */
-  if (status === 'loading' || status === 'unauthenticated') {
+  if (status === 'loading' || status === 'unauthenticated' || gatewayLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-ecommerce-surface gap-4">
         <Loader2 size={32} className="text-ecommerce-red animate-spin" />
@@ -1067,6 +1070,15 @@ function CheckoutPageInner() {
   }
 
   /* ── Empty Cart ───────────────────────────────────────────── */
+  // Check currency before checkout, but allow callbacks for previously placed orders to display their result.
+  if (currentStep < 4 && items.some(item => item.variant.currencyType && item.variant.currencyType !== gateway.currency)
+      && gateway.method != null) {
+    return <main className="p-12 text-center" role="alert">{t('currencyMismatch')}</main>;
+  }
+  if (gateway.method == null && currentStep < 4 && items.length > 0) {
+    return <main className="p-12 text-center" role="alert">{t('gatewayUnavailable')}</main>;
+  }
+
   if (items.length === 0 && currentStep < 4 && !hasPendingPaymentResult && !paymentResult) {
     return <EmptyCart />;
   }
@@ -1081,7 +1093,7 @@ function CheckoutPageInner() {
 
   /* ── Render ───────────────────────────────────────────────── */
   return (
-    <>
+    <GatewayContext.Provider value={gateway}>
       <Header />
       <div className="min-h-screen flex flex-col bg-white dark:bg-ecommerce-surface">
         {/* Breadcrumb bar */}
@@ -1216,8 +1228,6 @@ function CheckoutPageInner() {
                             <PaymentStep
                               isRTL={isRTL}
                               payment={payment}
-                              errors={errors}
-                              onSetPaymentField={setPaymentField}
                               onBack={() => goToStep(1, -1)}
                               onContinue={handleContinuePayment}
                             />
@@ -1334,6 +1344,6 @@ function CheckoutPageInner() {
         <MobileBottomNav />
       </div>
       <Footer />
-    </>
+    </GatewayContext.Provider>
   );
 }

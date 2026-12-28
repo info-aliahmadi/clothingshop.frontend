@@ -71,7 +71,7 @@ function YouMightAlsoLike() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-ecommerce-text-primary line-clamp-1">{item.name}</p>
-              <p className="text-xs font-bold text-ecommerce-text-primary mt-0.5">{CurrencyViewer(cheapestVariant.sellPrice, CONFIG.DEFAULT_CURRENCY) ?? '0.00'}</p>
+              <p className="text-xs font-bold text-ecommerce-text-primary mt-0.5">{CurrencyViewer(cheapestVariant.sellPrice, cheapestVariant.currencyType || CONFIG.DEFAULT_CURRENCY) ?? '0.00'}</p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-ecommerce-red/10 text-ecommerce-red flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
               <ShoppingCart size={12} />
@@ -93,6 +93,10 @@ export function CartDrawer() {
   const t = useTranslations();
   const total = totalItems();
   const price = totalPrice();
+  // Older persisted carts may lack currency. Checkout checks every item against the active gateway.
+  const currency = items[0]?.variant.currencyType || CONFIG.DEFAULT_CURRENCY;
+  // The drawer’s static free-shipping threshold is denominated in tomans.
+  const showShippingEstimate = currency === CONFIG.DEFAULT_CURRENCY;
   const savings = totalSavings();
 
   const [showPromoInput, setShowPromoInput] = useState(false);
@@ -211,10 +215,10 @@ export function CartDrawer() {
         ) : (
           <>
             {/* Free Shipping Progress */}
-            {!hasFreeShipping && (
+            {showShippingEstimate && !hasFreeShipping && (
               <div className="px-6 py-3 bg-ecommerce-amber/5 border-b border-ecommerce-border">
                 <p className="text-xs text-ecommerce-text-secondary mb-1.5">
-                  {t('homepage.cart.awayFromFree', { amount: `${CurrencyViewer(remainingForFreeShipping, CONFIG.DEFAULT_CURRENCY)}` })}
+                  {t('homepage.cart.awayFromFree', { amount: `${CurrencyViewer(remainingForFreeShipping, currency)}` })}
                 </p>
                 <div className="h-1.5 bg-ecommerce-border/50 rounded-full overflow-hidden">
                   <motion.div
@@ -226,7 +230,7 @@ export function CartDrawer() {
                 </div>
               </div>
             )}
-            {hasFreeShipping && (
+            {showShippingEstimate && hasFreeShipping && (
               <div className="px-6 py-2.5 bg-ecommerce-emerald/5 border-b border-ecommerce-border">
                 <p className="text-xs text-ecommerce-emerald font-medium text-center">
                   🎉 {t('homepage.cart.freeShippingMsg')}
@@ -272,7 +276,7 @@ export function CartDrawer() {
                           <p className="text-xs text-ecommerce-text-muted mt-0.5">{item.categories.map(x => x.name + ",")}</p>
                           {item.variant.oldSellPrice > 0 && item.variant.oldSellPrice > item.variant.sellPrice && (
                             <p className="text-xs text-ecommerce-emerald font-medium mt-0.5">
-                              {t('homepage.cart.couponApplied', { amount: `${CurrencyViewer((item.variant.oldSellPrice - item.variant.sellPrice), CONFIG.DEFAULT_CURRENCY)}` })}
+                              {t('homepage.cart.couponApplied', { amount: `${CurrencyViewer((item.variant.oldSellPrice - item.variant.sellPrice), item.variant.currencyType || currency)}` })}
                             </p>
                           )}
 
@@ -298,18 +302,18 @@ export function CartDrawer() {
                                 </button>
                               </div>
                               <span className="mx-2 text-sm ">
-                                × {CurrencyViewer(item.variant.sellPrice, CONFIG.DEFAULT_CURRENCY)}
+                                × {CurrencyViewer(item.variant.sellPrice, item.variant.currencyType || currency)}
                               </span>
                             </div>
 
                             {/* Price */}
                             <div className="text-end">
                               <span className="text-md font-bold text-ecommerce-text-primary">
-                                {CurrencyViewer(item.variant.sellPrice * item.quantity, CONFIG.DEFAULT_CURRENCY)}
+                                {CurrencyViewer(item.variant.sellPrice * item.quantity, item.variant.currencyType || currency)}
                               </span>
                               {item.variant.oldSellPrice > 0 && (
                                 <p className="text-xs text-ecommerce-text-muted line-through">
-                                  {CurrencyViewer(item.variant.oldSellPrice * item.quantity, CONFIG.DEFAULT_CURRENCY)}
+                                  {CurrencyViewer(item.variant.oldSellPrice * item.quantity, item.variant.currencyType || currency)}
                                 </p>
                               )}
                             </div>
@@ -404,31 +408,31 @@ export function CartDrawer() {
               {savings > 0 && (
                 <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-ecommerce-emerald/10 border border-ecommerce-emerald/10">
                   <span className="text-sm text-ecommerce-emerald font-medium">🎉 {t('homepage.cart.savings')}</span>
-                  <span className="text-sm font-bold text-ecommerce-emerald">-{CurrencyViewer(savings, CONFIG.DEFAULT_CURRENCY)}</span>
+                  <span className="text-sm font-bold text-ecommerce-emerald">-{CurrencyViewer(savings, currency)}</span>
                 </div>
               )}
 
               <div className="flex items-center justify-between">
                 <span className="text-sm text-ecommerce-text-secondary">{t('homepage.cart.subtotal')}</span>
-                <span className="text-sm font-medium text-ecommerce-text-primary">{CurrencyViewer(price, CONFIG.DEFAULT_CURRENCY)}</span>
+                <span className="text-sm font-medium text-ecommerce-text-primary">{CurrencyViewer(price, currency)}</span>
               </div>
 
               {discountAmount > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-ecommerce-emerald">{t('homepage.paymentPage.discount')}</span>
                   <span className="text-sm font-bold text-ecommerce-emerald">
-                    -{CurrencyViewer(discountAmount, CONFIG.DEFAULT_CURRENCY)}
+                    -{CurrencyViewer(discountAmount, currency)}
                   </span>
                 </div>
               )}
 
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-ecommerce-text-primary">{t('homepage.cart.total')}</span>
-                <span className="text-xl font-bold text-ecommerce-text-primary">{CurrencyViewer(finalPrice, CONFIG.DEFAULT_CURRENCY)}</span>
+                <span className="text-xl font-bold text-ecommerce-text-primary">{CurrencyViewer(finalPrice, currency)}</span>
               </div>
 
               <p className="text-xs text-ecommerce-text-muted">
-                {hasFreeShipping ? `✅ ${t('homepage.cart.freeShippingMsg')}` : ''}
+                {showShippingEstimate && hasFreeShipping ? `✅ ${t('homepage.cart.freeShippingMsg')}` : ''}
               </p>
             </div>
             <CheckoutSheet />

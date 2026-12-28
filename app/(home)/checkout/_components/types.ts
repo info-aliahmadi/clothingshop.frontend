@@ -1,3 +1,4 @@
+import PaymentProvider from '@root/app/types/enums/PaymentProvider';
 import AddressModel from "@root/app/dashboard/(ecommerce)/_types/Common/AddressModel";
 import PaymentMethod from "@root/app/types/enums/PaymentMethod";
 
@@ -13,5 +14,6 @@ export interface ShippingForm {
 }
 
 export interface PaymentForm {
-  method: PaymentMethod;
+  method: PaymentMethod | null;
+  provider: PaymentProvider | null;
 }

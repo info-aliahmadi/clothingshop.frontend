@@ -1,6 +1,6 @@
+// Value 1 belonged to PayPal before the provider migration and stays reserved.
 export enum PaymentMethod {
-  CreditCard = 0,
-  PayPal = 1,
+  Online = 0,
   BankTransfer = 2,
   CashOnDelivery = 3,
 }
@@ -8,8 +8,7 @@ export enum PaymentMethod {
 export default PaymentMethod;
 
 export const paymentMethodLabelKeys: Record<number, string> = {
-  [PaymentMethod.CreditCard]: 'fields.order.paymentMethodTypes.CreditCard',
-  [PaymentMethod.PayPal]: 'fields.order.paymentMethodTypes.PayPal',
+  [PaymentMethod.Online]: 'fields.order.paymentMethodTypes.Online',
   [PaymentMethod.BankTransfer]: 'fields.order.paymentMethodTypes.BankTransfer',
   [PaymentMethod.CashOnDelivery]: 'fields.order.paymentMethodTypes.CashOnDelivery',
 };

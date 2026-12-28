@@ -71,7 +71,7 @@ function CreditAccountDataGrid() {
         type: 'number',
         size: 140,
         Cell: ({row}: {row: MRT_Row<AdminStoreCreditAccountListModel>}) =>
-          row.original.availableBalance.toCurrency(CONFIG.DEFAULT_CURRENCY),
+          row.original.availableBalance.toCurrency(row.original.currencyType),
       },
       {
         accessorKey: 'reservedBalance',
@@ -79,7 +79,7 @@ function CreditAccountDataGrid() {
         type: 'number',
         size: 140,
         Cell: ({row}: {row: MRT_Row<AdminStoreCreditAccountListModel>}) =>
-          row.original.reservedBalance.toCurrency(CONFIG.DEFAULT_CURRENCY),
+          row.original.reservedBalance.toCurrency(row.original.currencyType),
       },
       {
         accessorKey: 'updatedOnUtc',

@@ -10,6 +10,8 @@ import CONFIG from '@root/config';
 
 interface QuantitySelectorProps {
   measureType: MeasureType;
+  // Callers without product currency metadata retain the existing display default.
+  currency?: import('@root/app/types/enums/CurrencyTypes').default;
   displayStockQuantity: boolean;
   maxQuantity: number;
   price?: number;
@@ -22,6 +24,7 @@ interface QuantitySelectorProps {
 
 export default function QuantitySelector({
   measureType,
+  currency,
   maxQuantity,
   displayStockQuantity,
   price = 0,
@@ -76,7 +79,7 @@ export default function QuantitySelector({
       </div>
       {/* calculate and display total */}
       <span className="text-sm text-ecommerce-text-muted">
-        {t('homepage.cart.total')}: <span className="font-bold text-ecommerce-text-primary">{CurrencyViewer(quantity * price, CONFIG.DEFAULT_CURRENCY)}</span>
+        {t('homepage.cart.total')}: <span className="font-bold text-ecommerce-text-primary">{CurrencyViewer(quantity * price, currency || CONFIG.DEFAULT_CURRENCY)}</span>
       </span>
     </div>
   );

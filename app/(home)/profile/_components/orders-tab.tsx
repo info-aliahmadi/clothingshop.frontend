@@ -1,4 +1,5 @@
 'use client';
+import {withPaymentProvider} from '@root/app/types/enums/PaymentProvider';
 
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
@@ -465,10 +466,10 @@ export function OrdersTab() {
                                 <span className="text-ecommerce-text-muted">
                                   {t('homepage.profile.paymentMethod')}:{' '}
                                 </span>
-                                {t(
-                                  paymentMethodLabelKeys[
-                                    order.paymentMethodId as PaymentMethod
-                                  ] ?? 'fields.order.paymentMethodTypes.CreditCard',
+                                {withPaymentProvider(
+                                  paymentMethodLabelKeys[order.paymentMethodId as PaymentMethod]
+                                    ? t(paymentMethodLabelKeys[order.paymentMethodId]) : '—',
+                                  order.paymentProviderId,
                                 )}
                               </p>
                             )}

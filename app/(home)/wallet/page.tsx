@@ -1,6 +1,8 @@
 'use client';
 
-import {Suspense, useCallback, useEffect, useMemo, useState} from 'react';
+import {redirectToFunding, useFunding} from '@(home)/checkout/use-funding';
+
+import {Suspense, useCallback, useEffect, useState} from 'react';
 import Link from 'next/link';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useSession} from 'next-auth/react';
@@ -49,27 +51,20 @@ function WalletPageInner() {
   const searchParams = useSearchParams();
   const {data: session, status} = useSession();
 
-  const [amount, setAmount] = useState<number>(CONFIG.CREDIT_TOPUP_PRESETS[1]);
-  /** null = using a preset chip; number = custom typed amount */
-  const [customAmount, setCustomAmount] = useState<number | null>(null);
+  const {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount,
+    faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
   const [purchasing, setPurchasing] = useState(false);
   const [paymentFailed, setPaymentFailed] = useState(false);
   const [failMessage, setFailMessage] = useState<string | null>(null);
   const [topUpSuccess, setTopUpSuccess] = useState<{
     amount: number;
     balance: number;
+    currencyType: number;
     tracking?: string | null;
     topUpId?: number;
   } | null>(null);
 
-  const faceValue = useMemo(() => {
-    if (customAmount != null) return Math.round(customAmount);
-    return amount;
-  }, [amount, customAmount]);
 
-  const amountValid =
-    faceValue >= CONFIG.CREDIT_TOPUP_MIN_AMOUNT &&
-    faceValue <= CONFIG.CREDIT_TOPUP_MAX_AMOUNT;
 
   useEffect(() => {
     const result = searchParams.get('result');
@@ -85,6 +80,7 @@ function WalletPageInner() {
     if (result === 'success') {
       setPaymentFailed(false);
       setTopUpSuccess({
+        currencyType: Number(searchParams.get('currency') || CONFIG.DEFAULT_CURRENCY),
         amount: Number(searchParams.get('amount') || 0),
         balance: Number(searchParams.get('balance') || 0),
         tracking: searchParams.get('tracking'),
@@ -109,12 +105,12 @@ function WalletPageInner() {
       toast.error(
         t('amountOutOfRange', {
           min: CurrencyViewer(
-            CONFIG.CREDIT_TOPUP_MIN_AMOUNT,
-            CONFIG.DEFAULT_CURRENCY,
+            minimum,
+            currency,
           ),
           max: CurrencyViewer(
-            CONFIG.CREDIT_TOPUP_MAX_AMOUNT,
-            CONFIG.DEFAULT_CURRENCY,
+            maximum,
+            currency,
           ),
         }),
       );
@@ -126,14 +122,9 @@ function WalletPageInner() {
     setTopUpSuccess(null);
     try {
       const service = new MyOrderService(session.user.accessToken);
-      const result = await service.createCreditTopUp(faceValue);
+      const result = await service.createCreditTopUp({amount: faceValue, ...route});
       if (result.succeeded && result.data?.redirectUrl) {
-        try {
-          sessionStorage.setItem(CONFIG.PENDING_PAYMENT_KIND_KEY, 'creditTopUp');
-        } catch {
-          /* ignore */
-        }
-        window.location.href = result.data.redirectUrl;
+        redirectToFunding(result.data.redirectUrl, route.paymentProviderId, 'creditTopUp');
         return;
       }
       toast.error(result.message || t('purchaseFailed'));
@@ -210,7 +201,7 @@ function WalletPageInner() {
                       <strong>
                         {CurrencyViewer(
                           topUpSuccess.amount,
-                          CONFIG.DEFAULT_CURRENCY,
+                          topUpSuccess.currencyType,
                         )}
                       </strong>
                     </p>
@@ -220,7 +211,7 @@ function WalletPageInner() {
                     <strong>
                       {CurrencyViewer(
                         topUpSuccess.balance,
-                        CONFIG.DEFAULT_CURRENCY,
+                        topUpSuccess.currencyType,
                       )}
                     </strong>
                   </p>
@@ -253,14 +244,15 @@ function WalletPageInner() {
               </CardHeader>
               <CardContent className="space-y-5">
                 <div>
+                  {paymentInfo && <p role="status" className="mb-2 text-sm font-medium text-ecommerce-text-primary">{paymentInfo}</p>}
                   <Label className="text-sm mb-2 block">{t('chooseAmount')}</Label>
                   <div className="flex flex-wrap gap-2">
-                    {CONFIG.CREDIT_TOPUP_PRESETS.map((preset) => (
+                    {presets.map((preset) => (
                       <button
                         key={preset}
                         type="button"
                         onClick={() => {
-                          setAmount(preset);
+                          select(preset);
                           setCustomAmount(null);
                         }}
                         className={`px-3 py-2 rounded-lg text-sm font-medium border transition-colors ${
@@ -268,7 +260,7 @@ function WalletPageInner() {
                             ? 'bg-ecommerce-red text-white border-ecommerce-red'
                             : 'bg-ecommerce-surface-hover border-ecommerce-border text-ecommerce-text-primary hover:border-ecommerce-red/40'
                         }`}>
-                        {CurrencyViewer(preset, CONFIG.DEFAULT_CURRENCY)}
+                        {CurrencyViewer(preset, currency)}
                       </button>
                     ))}
                   </div>
@@ -278,7 +270,7 @@ function WalletPageInner() {
                   <Label htmlFor="walletCustomAmount" className="text-sm mb-1.5 block">
                     {t('customAmount')}
                   </Label>
-                  <CurrencyInput
+                  <CurrencyInput currencyType={currency}
                     id="walletCustomAmount"
                     value={customAmount}
                     onChange={setCustomAmount}
@@ -288,12 +280,12 @@ function WalletPageInner() {
                   <p className="text-xs text-ecommerce-text-muted mt-1.5">
                     {t('amountRange', {
                       min: CurrencyViewer(
-                        CONFIG.CREDIT_TOPUP_MIN_AMOUNT,
-                        CONFIG.DEFAULT_CURRENCY,
+                        minimum,
+                        currency,
                       ),
                       max: CurrencyViewer(
-                        CONFIG.CREDIT_TOPUP_MAX_AMOUNT,
-                        CONFIG.DEFAULT_CURRENCY,
+                        maximum,
+                        currency,
                       ),
                     })}
                   </p>
@@ -306,7 +298,7 @@ function WalletPageInner() {
                   <span className="text-xl font-extrabold text-ecommerce-red">
                     {CurrencyViewer(
                       amountValid ? faceValue : 0,
-                      CONFIG.DEFAULT_CURRENCY,
+                      currency,
                     )}
                   </span>
                 </div>

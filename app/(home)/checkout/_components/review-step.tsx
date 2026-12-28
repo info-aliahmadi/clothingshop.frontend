@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import {
-  CreditCard, Shield, Truck, Package, Lock, CheckCircle2,
+  Shield, Truck, Package, Lock, CheckCircle2,
   Edit3, Tag, ChevronLeft, Loader2, Minus, X,
   ChevronRight, Plus,
 } from 'lucide-react';
@@ -13,9 +13,10 @@ import { Separator } from '@(home)/_components/ui/separator';
 import CartItem from '@root/app/(home)/_types/Order/CartItem';
 import { GetImage, productPath } from '@(home)/_lib/utils';
 import { ShippingForm, PaymentForm } from './types';
-import PaymentMethod from '@root/app/types/enums/PaymentMethod';
+import {PaymentMethodSummary} from './payment-method-summary';
+import {checkoutProvider} from '../providers';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
+import {useGateway} from '../gateway';
 import { Badge } from '../../_components/ui/badge';
 import Link from 'next/link';
 import {INPUT_LIMITS} from '@(home)/_lib/input-limits';
@@ -96,8 +97,11 @@ export function ReviewStep({
   placeOrderError,
   onClearPlaceOrderError,
 }: Readonly<ReviewStepProps>) {
+  // Use the same currency as the payment summary when reviewing the final amount.
+  const gateway = useGateway();
   const t = useTranslations('homepage.paymentPage');
   const tRoot = useTranslations();
+  const provider = checkoutProvider(payment);
 
   const getStockIssue = (variantId: number) => stockIssues.find(i => i.variantId === variantId);
 
@@ -141,7 +145,7 @@ export function ReviewStep({
                     </p>
                   )}
                   <p className="text-sm text-ecommerce-text-muted mt-2 font-medium">
-                    <span className="text-ecommerce-text-primary"> {CurrencyViewer(item.variant.sellPrice, CONFIG.DEFAULT_CURRENCY)} × {item.quantity}</span>
+                    <span className="text-ecommerce-text-primary"> {CurrencyViewer(item.variant.sellPrice, gateway.currency)} × {item.quantity}</span>
                     {isOutOfStock && (
                       <span className="text-red-500 mr-1 p-1">
                         ({t('availableStock', { count: issue.availableStock })})
@@ -175,7 +179,7 @@ export function ReviewStep({
                   </div>
                 </div>
                 <span className={`text-sm font-bold shrink-0 ${isOutOfStock ? 'text-red-600' : 'text-ecommerce-text-primary'}`}>
-                  {CurrencyViewer((item.variant.sellPrice * item.quantity), CONFIG.DEFAULT_CURRENCY)}
+                  {CurrencyViewer((item.variant.sellPrice * item.quantity), gateway.currency)}
                 </span>
               </div>
             );
@@ -234,36 +238,7 @@ export function ReviewStep({
 
       <Separator className="bg-ecommerce-border" />
 
-      {/* Payment Method Summary */}
-      <section>
-        <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-bold text-ecommerce-text-primary">{t('selectPayment')}</h4>
-          <button
-            type='button'
-            onClick={() => onGoToStep(2, -1)}
-            className="text-xs font-medium text-ecommerce-red hover:underline flex items-center gap-1"
-          >
-            <Edit3 size={12} />
-            {t('editPayment')}
-          </button>
-        </div>
-        <div className="p-3 rounded-xl bg-ecommerce-surface-hover border border-ecommerce-border text-sm text-ecommerce-text-secondary">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-ecommerce-red/10 flex items-center justify-center">
-              {payment.method === PaymentMethod.CreditCard && <CreditCard size={16} className="text-ecommerce-red" />}
-              {payment.method === PaymentMethod.PayPal && <Shield size={16} className="text-ecommerce-red" />}
-              {payment.method === PaymentMethod.CashOnDelivery && <Truck size={16} className="text-ecommerce-red" />}
-            </div>
-            <div>
-              <p className="font-medium text-ecommerce-text-primary">
-                {payment.method === PaymentMethod.CreditCard && t('creditCard')}
-                {payment.method === PaymentMethod.PayPal && t('paypal')}
-                {payment.method === PaymentMethod.CashOnDelivery && t('cashOnDelivery')}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PaymentMethodSummary method={payment.method} />
 
       <Separator className="bg-ecommerce-border" />
 
@@ -311,7 +286,7 @@ export function ReviewStep({
               </div>
               {payShippingNow && (
                 <span className="font-bold text-ecommerce-text-primary shrink-0">
-                  {CurrencyViewer(baseShippingCost, CONFIG.DEFAULT_CURRENCY)}
+                  {CurrencyViewer(baseShippingCost, gateway.currency)}
                 </span>
               )}
             </div>
@@ -325,13 +300,13 @@ export function ReviewStep({
       <section className="space-y-2.5 text-sm">
         <div className="flex justify-between">
           <span className="text-ecommerce-text-muted">{t('subtotal')}</span>
-          <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(subtotal, CONFIG.DEFAULT_CURRENCY)}</span>
+          <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(subtotal, gateway.currency)}</span>
         </div>
         {/* {savings > 0 && (
           <div className="flex justify-between">
             <span className="text-ecommerce-emerald">{t('youSave')}</span>
             <span className="font-medium text-ecommerce-emerald">
-              {CurrencyViewer(savings, CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(savings, gateway.currency)}
             </span>
           </div>
         )} */}
@@ -342,7 +317,7 @@ export function ReviewStep({
               <span className="text-ecommerce-emerald">{t('shippingIsFree')}</span>
             ) : payShippingNow ? (
               <span className="text-end">
-                <span className="block">{CurrencyViewer(shippingCost, CONFIG.DEFAULT_CURRENCY)}</span>
+                <span className="block">{CurrencyViewer(shippingCost, gateway.currency)}</span>
                 <span className="block text-xs font-normal text-ecommerce-text-muted">{t('payShippingNow')}</span>
               </span>
             ) : (
@@ -352,13 +327,13 @@ export function ReviewStep({
         </div>
         {/* <div className="flex justify-between">
           <span className="text-ecommerce-text-muted">{t('tax')} (8%)</span>
-          <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(tax, CONFIG.DEFAULT_CURRENCY)}</span>
+          <span className="font-medium text-ecommerce-text-primary">{CurrencyViewer(tax, gateway.currency)}</span>
         </div> */}
         {discountAmount > 0 && (
           <div className="flex justify-between">
             <span className="text-ecommerce-emerald">{t('discount')}</span>
             <span className="font-medium text-ecommerce-emerald">
-              {CurrencyViewer(discountAmount, CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(discountAmount, gateway.currency)}
             </span>
           </div>
         )}
@@ -367,7 +342,7 @@ export function ReviewStep({
             <span className="text-ecommerce-text-muted">{t('giftWrap')}</span>
             <span className="font-medium text-ecommerce-text-primary">
               {giftWrapCost > 0 ? (
-                CurrencyViewer(giftWrapCost, CONFIG.DEFAULT_CURRENCY)
+                CurrencyViewer(giftWrapCost, gateway.currency)
               ) : (
                 <span className="text-ecommerce-emerald">{t('giftWrapFreeLabel')}</span>
               )}
@@ -378,7 +353,7 @@ export function ReviewStep({
           <div className="flex justify-between">
             <span className="text-ecommerce-emerald">{t('storeCredit')}</span>
             <span className="font-medium text-ecommerce-emerald">
-              -{CurrencyViewer(storeCreditAmount, CONFIG.DEFAULT_CURRENCY)}
+              -{CurrencyViewer(storeCreditAmount, gateway.currency)}
             </span>
           </div>
         )}
@@ -386,7 +361,7 @@ export function ReviewStep({
         <div className="flex justify-between">
           <span className="text-base font-bold text-ecommerce-text-primary">{t('total')}</span>
           <span className="text-xl font-extrabold text-ecommerce-red">
-            {CurrencyViewer(payableTotal ?? total, CONFIG.DEFAULT_CURRENCY)}
+            {CurrencyViewer(payableTotal ?? total, gateway.currency)}
           </span>
         </div>
       </section>
@@ -488,7 +463,13 @@ export function ReviewStep({
         </div>
       )}
 
-      {/* Place Order Button */}
+      {/* A fully covered order does not redirect to a payment provider. */}
+      {provider && (payableTotal ?? total) > 0 && (
+        <div className="flex items-center justify-center gap-2 text-sm font-medium text-ecommerce-text-secondary">
+          <provider.Icon aria-hidden size={16} />
+          <span>{provider.labelKey ? t(provider.labelKey) : provider.label}</span>
+        </div>
+      )}
       <Button
         onClick={onPlaceOrder}
         disabled={isPlacing || stockIssues.length > 0}
@@ -503,7 +484,7 @@ export function ReviewStep({
           <>
             <Lock size={18} />
             {t('placeOrder')} —{' '}
-            {CurrencyViewer(payableTotal ?? total, CONFIG.DEFAULT_CURRENCY)}
+            {CurrencyViewer(payableTotal ?? total, gateway.currency)}
           </>
         )}
       </Button>

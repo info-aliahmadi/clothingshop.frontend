@@ -1,3 +1,4 @@
+import PaymentProvider from '@root/app/types/enums/PaymentProvider';
 import PaymentMethod from "@root/app/types/enums/PaymentMethod";
 import ShippingMethod from "@root/app/types/enums/ShippingMethod";
 
@@ -6,6 +7,7 @@ export default interface CreateOrderRequest {
   shippingMethodId?: ShippingMethod;
   payShippingNow : boolean;
   paymentMethodId: PaymentMethod | null;
+  paymentProviderId: PaymentProvider | null;
   discountId?: number | null;
   finalPrice: number;
   /** Store credit tender (server clamps). Not a discount. */

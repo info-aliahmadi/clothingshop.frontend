@@ -1,4 +1,5 @@
 'use client';
+import {withPaymentProvider} from '@root/app/types/enums/PaymentProvider';
 
 import Box from '@mui/material/Box';
 import { Chip, CircularProgress, IconButton, Stack, Tooltip, Typography } from '@mui/material';
@@ -431,7 +432,7 @@ function OrderDataGrid() {
           o.addressSnapshot ?? '',
           resolveEnumLabel(orderStatusLabelKeys, o.orderStatusId),
           resolveEnumLabel(paymentStatusLabelKeys, o.paymentStatusId),
-          resolveEnumLabel(paymentMethodLabelKeys, o.paymentMethodId),
+          withPaymentProvider(resolveEnumLabel(paymentMethodLabelKeys, o.paymentMethodId), o.paymentProviderId),
           resolveEnumLabel(shippingStatusLabelKeys, o.shippingStatusId),
           resolveEnumLabel(shippingMethodLabelKeys, o.shippingMethodId),
           resolveEnumLabel(currencyLabelKeys, o.userCurrencyType),

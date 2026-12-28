@@ -12,7 +12,7 @@ import { PhoneInput } from '@(home)/_components/shared/phone-input';
 import { FormField } from './form-field';
 import { ShippingForm } from './types';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
+import {useGateway} from '../gateway';
 import {INPUT_LIMITS} from '@(home)/_lib/input-limits';
 
 interface ShippingStepProps {
@@ -48,6 +48,8 @@ export function ShippingStep({
   onAddressSelect,
   onContinue,
 }: Readonly<ShippingStepProps>) {
+  // The delivery fee comes from the current checkout and is already in its currency.
+  const gateway = useGateway();
   const t = useTranslations('homepage.paymentPage');
 
   return (
@@ -178,7 +180,7 @@ export function ShippingStep({
               <p className="text-sm text-ecommerce-text-muted">
                 {payShippingNow
                   ? t('shippingFeePaymentDesc', {
-                      amount: CurrencyViewer(baseShippingCost, CONFIG.DEFAULT_CURRENCY),
+                      amount: CurrencyViewer(baseShippingCost, gateway.currency),
                     })
                   : t('payShippingOnDeliveryDesc')}
               </p>

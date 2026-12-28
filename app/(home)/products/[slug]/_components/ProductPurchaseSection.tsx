@@ -21,6 +21,7 @@ interface ProductPurchaseSectionProps {
 
 export default function ProductPurchaseSection({ product }: Readonly<ProductPurchaseSectionProps>) {
   const t = useTranslations();
+  // Prices and quantity totals share the product currency, including when the selected SKU changes.
   const { cheapestVariant: defaultCheapest, minSellPrice, maxSellPrice } = getProductPricing(product.variants ?? []);
 
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantDisplayModel | null>(
@@ -82,11 +83,11 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-bold text-ecommerce-text-primary">
-              {CurrencyViewer(activeVariant.sellPrice, CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(activeVariant.sellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
             </span>
             {activeVariant.oldSellPrice && activeVariant.oldSellPrice > activeVariant.sellPrice && (
               <span className="text-lg text-ecommerce-text-muted line-through">
-                {CurrencyViewer(activeVariant.oldSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer(activeVariant.oldSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
               </span>
             )}
             {discount > 0 && (
@@ -97,7 +98,7 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
           </div>
           {savings > 0 && (
             <p className="text-sm font-medium text-ecommerce-emerald">
-              {t('homepage.productDetail.youSave', { amount: CurrencyViewer(savings, CONFIG.DEFAULT_CURRENCY) })}
+              {t('homepage.productDetail.youSave', { amount: CurrencyViewer(savings, product.currencyType || CONFIG.DEFAULT_CURRENCY) })}
             </p>
           )}
         </div>
@@ -105,11 +106,11 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-bold text-ecommerce-text-primary">
-              {CurrencyViewer(minSellPrice, CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
             </span>
             {maxSellPrice > minSellPrice && (
               <span className="text-lg text-ecommerce-text-muted">
-                - {CurrencyViewer(maxSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                - {CurrencyViewer(maxSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
               </span>
             )}
           </div>
@@ -208,6 +209,7 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
       {/* Quantity Selector */}
       {!product.disableBuyButton && !isOutOfStock && isMatchValid && (
         <QuantitySelector
+          currency={product.currencyType}
           measureType={product.measureType}
           displayStockQuantity={product.displayStockQuantity}
           maxQuantity={stock}

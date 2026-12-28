@@ -265,7 +265,7 @@ export function GiftCardsTab() {
                   <div>
                     <p className="text-xs text-white/60 mb-1">{t('faceValue')}</p>
                     <p className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-white">
-                      {CurrencyViewer(card.initialValue, CONFIG.DEFAULT_CURRENCY)}
+                      {CurrencyViewer(card.initialValue, card.currencyType)}
                     </p>
                 
                     <p className="mt-1 text-[11px] text-white/45">
@@ -343,7 +343,7 @@ export function GiftCardsTab() {
                           }`}>
                           {CurrencyViewer(
                             purchase.amount,
-                            CONFIG.DEFAULT_CURRENCY,
+                            purchase.currencyType,
                           )}
                         </p>
                         <Button

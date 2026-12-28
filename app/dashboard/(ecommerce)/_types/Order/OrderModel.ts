@@ -1,3 +1,4 @@
+import PaymentProvider from '@root/app/types/enums/PaymentProvider';
 import CurrencyTypes from "@root/app/types/enums/CurrencyTypes";
 import OrderStatus from "@root/app/types/enums/OrderStatus";
 import PaymentMethod from "@root/app/types/enums/PaymentMethod";
@@ -103,6 +104,7 @@ export default interface OrderModel {
    * The ID of the payment method used for the order (nullable).
    */
   paymentMethodId: PaymentMethod | null;
+  paymentProviderId: PaymentProvider | null;
 
   /**
    * The user's currency.

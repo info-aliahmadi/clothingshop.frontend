@@ -1,3 +1,5 @@
+import PaymentProvider from '@root/app/types/enums/PaymentProvider';
+import PaymentMethod from '@root/app/types/enums/PaymentMethod';
 export enum PaymentPurpose {
   Order = 1,
   CreditTopUp = 2,
@@ -14,7 +16,8 @@ export default interface PaymentModel {
   transactionTrackingCode?: string | null;
   paymentTrackingCode?: string | null;
   paymentDateUtc: string | null;
-  paymentTypeId: number | null;
+  paymentMethodId: PaymentMethod | null;
+  paymentProviderId: PaymentProvider | null;
   status: number | null;
   deleted?: boolean;
   createdOnUtc?: string;
@@ -28,7 +31,8 @@ export interface PaymentViewModel {
   transactionTrackingCode: string;
   paymentTrackingCode: string;
   paymentDateUtc: string | null;
-  paymentTypeId: number | null;
+  paymentMethodId: PaymentMethod | null;
+  paymentProviderId: PaymentProvider | null;
   paymentTypeTitle: string;
   cardName: string;
   cardNumber: string;

@@ -1,4 +1,5 @@
 'use client';
+import {withPaymentProvider} from '@root/app/types/enums/PaymentProvider';
 
 import {useEffect, useState} from 'react';
 import {Box, CircularProgress, Grid, Stack, TextField, Typography} from '@mui/material';
@@ -157,7 +158,7 @@ export default function OrderPaymentPanel({
                 fullWidth
                 size="small"
                 label={t(fieldsName + 'paymentTypeTitle')}
-                value={payment.paymentTypeTitle || ''}
+                value={withPaymentProvider(payment.paymentTypeTitle || '', payment.paymentProviderId)}
                 disabled
               />
             </Grid>

@@ -1635,6 +1635,8 @@
       "defaultBadge": "Default",
       "orderFailed": "Failed to place order. Please try again.",
       "paymentFailed": "Payment Failed",
+      "currencyMismatch": "Some cart items use a different currency from checkout. Remove those items before ordering.",
+      "gatewayUnavailable": "Online checkout is currently unavailable. Please try again later.",
       "paymentFailedDesc": "Your payment was not completed successfully. Please try again or contact support if the problem persists.",
       "retryPayment": "Retry Payment",
       "retryPaymentFailed": "Could not start the payment again. Please try later or contact support.",
@@ -2632,8 +2634,7 @@
         "Voided": "Voided"
       },
       "paymentMethodTypes": {
-        "CreditCard": "Credit Card",
-        "PayPal": "PayPal",
+        "Online": "Online payment",
         "BankTransfer": "Bank Transfer",
         "CashOnDelivery": "Cash on Delivery"
       },

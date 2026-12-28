@@ -1,3 +1,4 @@
+import type {CheckoutGateway} from '../checkout/gateway';
 import Fetch from '@root/utils/Fetch';
 import Result from '@root/app/types/Result';
 import CONFIG from '@root/config';
@@ -23,6 +24,7 @@ import UserOrderStatisticsModel from '../_types/Order/UserOrderStatisticsModel';
 import StoreCreditAccountModel from '../_types/Order/StoreCreditAccountModel';
 import StoreCreditTransactionModel from '../_types/Order/StoreCreditTransactionModel';
 import CreditTopUpModel from '../_types/Order/CreditTopUpModel';
+import FundingRequest from '../_types/Order/FundingRequest';
 import PurchaseGiftCardRequest from '../_types/Order/PurchaseGiftCardRequest';
 import PrepareGiftCardPaymentModel from '../_types/Order/PrepareGiftCardPaymentModel';
 import VerifyGiftCardPurchaseModel from '../_types/Order/VerifyGiftCardPurchaseModel';
@@ -40,6 +42,11 @@ export default class MyOrderService {
   constructor(jwt: string) {
     if (jwt) this.config = Fetch.SetDefaultHeader(jwt);
   }
+
+  // Fetch current checkout terms on entry because the provider can change between visits.
+  getCheckoutGateway = () =>
+    Fetch.Get<Result<CheckoutGateway>>(CONFIG.API_BASEPATH + '/Order/CheckoutGateway',
+      {...this.config, cache: 'no-store'});
 
   getUserAddresses = async (): Promise<Result<AddressModel[]>> => {
     return Fetch.Get<Result<AddressModel[]>>(CONFIG.API_BASEPATH + `/Common/GetUserAddresses`, this.config);
@@ -257,12 +264,12 @@ export default class MyOrderService {
     );
   };
 
-  createCreditTopUp = async (amount: number): Promise<
+  createCreditTopUp = async (request: FundingRequest): Promise<
     Result<{topUpId: number; redirectUrl?: string | null; amount: number}>
   > => {
     return Fetch.Post(
       CONFIG.API_BASEPATH + `/Credit/CreateTopUp`,
-      {amount},
+      request,
       this.config,
     );
   };
@@ -273,6 +280,7 @@ export default class MyOrderService {
   }): Promise<
     Result<{
       topUpId: number;
+      currencyType: number;
       succeeded: boolean;
       amount: number;
       availableBalance: number;

@@ -1,7 +1,6 @@
 import CurrencyTypes from "./app/types/enums/CurrencyTypes";
 import LanguageType from "./app/types/enums/LanguageType";
 import MeasureType from "./app/types/enums/MeasureType";
-import PaymentMethod from "./app/types/enums/PaymentMethod";
 import ThemeType from "./app/types/enums/ThemeType";
 
 // ==============================|| THEME CONFIG  ||============================== //
@@ -59,10 +58,10 @@ const CONFIG = {
   AUTHORIZATION_STORAGE_NAME: 'clothingshopAuthorizationStorage',
   LANGUAGE_STORAGE_NAME: 'locale',
   DEFAULT_LANGUAGE: LanguageType.Persian,
+  // Legacy display fallback. Available methods and checkout currency come from the Order API.
   DEFAULT_CURRENCY: CurrencyTypes.Toman,
   DEFAULT_MEASURETYPE: MeasureType.Number,
   DEFAULT_PHONECOUNTRY: '+98',
-  DEFAULT_PAYMENT_METHODS: [PaymentMethod.CreditCard, PaymentMethod.CashOnDelivery],
   DATE_STYLE: "short", // "full" | "long" | "medium" | "short",
   TIME_STYLE: 'short', // "full" | "long" | "medium" | "short"
   LTR_FONTS_EDITOR: '"Poppins", Arial, tohoma',
