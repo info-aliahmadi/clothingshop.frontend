@@ -168,7 +168,11 @@ export function ShippingStep({
         </div>
       </section>
 
-      {/* Shipping fee payment option */}
+      {/* Phase one supports ground delivery. Fixed collection modes are read-only. */}
+      <div className="flex flex-wrap justify-between gap-2 text-sm">
+        <strong>{t('standardShipping')}</strong>
+        <span>{baseShippingCost > 0 ? CurrencyViewer(baseShippingCost, gateway.currency) : t('shippingIsFree')}</span>
+      </div>
       {baseShippingCost > 0 && (
         <>
           <Separator className="bg-ecommerce-border" />
@@ -186,7 +190,7 @@ export function ShippingStep({
               </p>
             </div>
 
-            <div className="space-y-3">
+            {gateway.shippingPaymentMode === 'CustomerChoice' && <div className="space-y-3">
               <button
                 type="button"
                 onClick={() => onPayShippingNowChange(true)}
@@ -266,7 +270,7 @@ export function ShippingStep({
                   )}
                 </div>
               </button>
-            </div>
+            </div>}
           </section>
         </>
       )}

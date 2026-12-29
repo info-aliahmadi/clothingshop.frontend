@@ -34,7 +34,6 @@ import CurrencyInput from '@(home)/_components/shared/CurrencyInput';
 import MyOrderService from '@(home)/_services/MyOrderService';
 import GiftCardModel from '@(home)/_types/Order/GiftCardModel';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import {resolveApiMessage} from '@(home)/_lib/api-message';
 
 export default function GiftCardsPage() {
@@ -58,7 +57,7 @@ function GiftCardsPageInner() {
   const {data: session, status} = useSession();
 
   const {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount,
-    faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
+    wallet, enabled, unavailable, expiry, faceValue, amountValid, route} = useFunding(session?.user?.accessToken, 'giftCard');
   const [recipientEmail, setRecipientEmail] = useState('');
   const [recipientMessage, setRecipientMessage] = useState('');
   const [purchasing, setPurchasing] = useState(false);
@@ -120,7 +119,7 @@ function GiftCardsPageInner() {
       const result = await service.purchaseGiftCard({
         ...route,
         amount: faceValue,
-        recipientEmail: recipientEmail.trim() || null,
+        recipientEmail: wallet.allowEmailDelivery ? recipientEmail.trim() || null : null,
         recipientMessage: recipientMessage.trim() || null,
       });
 
@@ -262,12 +261,13 @@ function GiftCardsPageInner() {
 
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Purchase */}
-              <Card className="border-ecommerce-border">
+              {enabled ? (<Card className="border-ecommerce-border">
                 <CardHeader>
                   <CardTitle className="text-lg">{t('buyTitle')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div>
+                    <p className="text-sm">{expiry}</p>
                     {paymentInfo && <p role="status" className="mb-2 text-sm font-medium text-ecommerce-text-primary">{paymentInfo}</p>}
                     <Label className="text-sm mb-2 block">{t('chooseAmount')}</Label>
                     <div className="flex flex-wrap gap-2">
@@ -315,7 +315,7 @@ function GiftCardsPageInner() {
                     </p>
                   </div>
 
-                  <div>
+                  {wallet.allowEmailDelivery && (<div>
                     <Label htmlFor="recipientEmail" className="text-sm mb-1.5 block">
                       {t('recipientEmail')}{' '}
                       <span className="text-ecommerce-text-muted font-normal">
@@ -330,7 +330,7 @@ function GiftCardsPageInner() {
                       className="h-11"
                     />
                   </div>
-
+)}
                   <div>
                     <Label htmlFor="recipientMessage" className="text-sm mb-1.5 block">
                       {t('recipientMessage')}{' '}
@@ -378,10 +378,10 @@ function GiftCardsPageInner() {
                     )}
                   </Button>
                 </CardContent>
-              </Card>
+              </Card>) : <p role="status">{unavailable}</p>}
 
               {/* Redeem */}
-              <Card className="border-ecommerce-border">
+              {wallet.allowRedemption && (<Card className="border-ecommerce-border">
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Wallet className="w-5 h-5 text-ecommerce-red" />
@@ -426,7 +426,7 @@ function GiftCardsPageInner() {
                     {t('viewWallet')}
                   </Link>
                 </CardContent>
-              </Card>
+              </Card>)}
             </div>
           </div>
         </main>

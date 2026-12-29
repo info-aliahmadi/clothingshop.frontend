@@ -21,6 +21,7 @@ import {resolveApiMessage} from '../../_lib/api-message';
 import LanguageType from '@root/app/types/enums/LanguageType';
 
 interface WithdrawalDialogProps {
+  policy: import('../../checkout/gateway').AmountPolicy;
   open: boolean;
   jwt: string;
   locale: LanguageType;
@@ -31,6 +32,7 @@ interface WithdrawalDialogProps {
 }
 
 export function WithdrawalDialog({
+  policy,
   open,
   jwt,
   locale,
@@ -51,19 +53,19 @@ export function WithdrawalDialog({
 
   const availableRounded = Math.round(availableBalance);
   const maxAllowed = Math.min(
-    CONFIG.CREDIT_WITHDRAWAL_MAX_AMOUNT,
+    policy.maximumAmount,
     availableRounded,
   );
 
   const face = Math.round(amount ?? 0);
   const valid = useMemo(
     () =>
-      face >= CONFIG.CREDIT_WITHDRAWAL_MIN_AMOUNT &&
+      face >= policy.minimumAmount &&
       face <= maxAllowed &&
       face > 0 &&
       holder.trim().length > 0 &&
       iban.trim().length > 0,
-    [face, maxAllowed, holder, iban],
+    [policy.minimumAmount, face, maxAllowed, holder, iban],
   );
 
   const handleAmountChange = (value: number | null) => {
@@ -153,6 +155,12 @@ export function WithdrawalDialog({
           </p>
           <div>
             <Label className="text-sm mb-1.5 block">{t('withdrawAmount')}</Label>
+            <div className="flex flex-wrap gap-2">
+              {policy.presets.filter(value => value <= maxAllowed).map(value =>
+                <button type="button" key={value} className="rounded border p-2" onClick={() => setAmount(value)}>
+                  {CurrencyViewer(value, CONFIG.DEFAULT_CURRENCY)}
+                </button>)}
+            </div>
             <CurrencyInput
               value={amount}
               onChange={handleAmountChange}

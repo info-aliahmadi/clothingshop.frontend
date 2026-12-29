@@ -245,7 +245,7 @@ export function ReviewStep({
       <section>
         <div className="flex items-center justify-between mb-3">
           <h4 className="text-sm font-bold text-ecommerce-text-primary">{t('shippingFeePayment')}</h4>
-          {baseShippingCost > 0 && (
+          {baseShippingCost > 0 && gateway.shippingPaymentMode === 'CustomerChoice' && (
             <button
               type="button"
               onClick={() => onGoToStep(1, -1)}
@@ -264,7 +264,7 @@ export function ReviewStep({
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-ecommerce-emerald">{t('shippingIsFree')}</p>
-                <p className="text-xs text-ecommerce-text-muted mt-0.5">{t('shippingIsFreeDesc')}</p>
+                <p className="text-xs text-ecommerce-text-muted mt-0.5">{t('standardShipping')}</p>
               </div>
             </div>
           ) : (
@@ -284,11 +284,9 @@ export function ReviewStep({
                   {payShippingNow ? t('payShippingNowDesc') : t('payShippingOnDeliveryDesc')}
                 </p>
               </div>
-              {payShippingNow && (
-                <span className="font-bold text-ecommerce-text-primary shrink-0">
-                  {CurrencyViewer(baseShippingCost, gateway.currency)}
-                </span>
-              )}
+              <span className="font-bold text-ecommerce-text-primary shrink-0">
+                {CurrencyViewer(baseShippingCost, gateway.currency)}
+              </span>
             </div>
           )}
         </div>
@@ -321,7 +319,10 @@ export function ReviewStep({
                 <span className="block text-xs font-normal text-ecommerce-text-muted">{t('payShippingNow')}</span>
               </span>
             ) : (
-              <span className="text-ecommerce-text-muted">{t('payShippingOnDelivery')}</span>
+              <span className="block text-end">
+                  {CurrencyViewer(baseShippingCost, gateway.currency)}
+                  <span className="block text-xs font-normal text-ecommerce-text-muted">{t('payShippingOnDelivery')}</span>
+                </span>
             )}
           </span>
         </div>

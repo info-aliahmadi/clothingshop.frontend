@@ -1491,6 +1491,16 @@
       "viewWallet": "عرض محفظتي"
     },
     "paymentPage": {
+      "walletTotalChanged": "تغير إجمالي الطلب. راجع الدفع بالمحفظة قبل المتابعة.",
+      "fundingUnavailable": "الشراء غير متاح حالياً.",
+      "validMonths": "مدة الصلاحية بالأشهر من تاريخ الإصدار {months}",
+      "neverExpires": "بدون تاريخ انتهاء.",
+      "standardShipping": "الشحن العادي",
+      "shippingUnavailable": "الشحن غير متاح لهذا الطلب. أعد تحميل صفحة إتمام الشراء أو تواصل مع المتجر.",
+      "allOrdersFree": "شحن مجاني لجميع الطلبات",
+      "flatShippingRate": "رسوم ثابتة بقيمة {amount}",
+      "shippingAtCheckout": "تُحسب الرسوم عند إتمام الشراء",
+      "shippingThreshold": "شحن مجاني للطلبات من {amount}",
       "title": "إتمام الشراء",
       "breadcrumbHome": "الرئيسية",
       "breadcrumbCart": "السلة",
@@ -3472,6 +3482,8 @@
     }
   },
   "apiErrors": {
+    "WalletActionUnavailable": "عملية المحفظة أو بطاقة الهدايا هذه غير متاحة.",
+    "WalletCreditUnavailable": "لا يمكن استخدام رصيد المحفظة بهذا المبلغ.",
     "GiftCardAlreadyRedeemed": "تم استرداد بطاقة الهدية هذه مسبقاً",
     "GiftCardCodeInvalid": "رمز بطاقة الهدية غير صالح",
     "GiftCardNotFound": "بطاقة الهدية غير موجودة",

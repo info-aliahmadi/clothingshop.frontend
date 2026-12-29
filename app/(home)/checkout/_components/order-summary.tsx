@@ -224,7 +224,10 @@ export function OrderSummary({
                   <span className="block text-xs font-normal text-ecommerce-text-muted">{t('payShippingNow')}</span>
                 </span>
               ) : (
-                <span className="text-ecommerce-text-muted">{t('payShippingOnDelivery')}</span>
+                <span className="block text-end">
+                  {CurrencyViewer(baseShippingCost, gateway.currency)}
+                  <span className="block text-xs font-normal text-ecommerce-text-muted">{t('payShippingOnDelivery')}</span>
+                </span>
               )}
             </span>
           </div>
@@ -321,7 +324,7 @@ export function OrderSummary({
           </div>
         </div>
 
-        {baseShippingCost > 0 && payShippingNow && subtotal > 0 && (
+        {baseShippingCost > 0 && gateway.freeShippingThreshold != null && subtotal > 0 && (
           <p className="text-xs text-ecommerce-text-muted text-center">
             {t('shippingNote', {
               amount: CurrencyViewer(gateway.freeShippingThreshold, gateway.currency),

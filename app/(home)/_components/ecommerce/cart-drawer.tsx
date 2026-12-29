@@ -1,5 +1,8 @@
 'use client';
 
+import {shippingFee} from '@(home)/checkout/shipping';
+import {useShipping} from '@(home)/checkout/use-shipping';
+
 import { X, Plus, Minus, ShoppingBag, ShoppingCart, Sparkles, CheckCircle2, Tag } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -84,6 +87,7 @@ function YouMightAlsoLike() {
 }
 
 export function CartDrawer() {
+  const shipping = useShipping();
   const { items, isCartOpen, setCartOpen, totalItems, totalPrice, totalSavings } = useCartStore();
   const checkoutPersist = useCheckoutPersistStore();
   const updateCartQuantity = useUpdateCartQuantity();
@@ -95,8 +99,8 @@ export function CartDrawer() {
   const price = totalPrice();
   // Older persisted carts may lack currency. Checkout checks every item against the active gateway.
   const currency = items[0]?.variant.currencyType || CONFIG.DEFAULT_CURRENCY;
-  // The drawer’s static free-shipping threshold is denominated in tomans.
-  const showShippingEstimate = currency === CONFIG.DEFAULT_CURRENCY;
+  // Hide estimates when the cart and published rate use different currencies.
+  const showShippingEstimate = shipping.rate?.currency === currency;
   const savings = totalSavings();
 
   const [showPromoInput, setShowPromoInput] = useState(false);
@@ -119,10 +123,10 @@ export function CartDrawer() {
 
   // Free shipping uses (subtotal − discount), matching checkout / backend.
   const amountAfterDiscount = Math.max(price - discountAmount, 0);
-  const freeShippingThreshold = CONFIG.FREE_SHIPPING_THRESHOLD;
-  const progress = Math.min((amountAfterDiscount / freeShippingThreshold) * 100, 100);
-  const remainingForFreeShipping = Math.max(freeShippingThreshold - amountAfterDiscount, 0);
-  const hasFreeShipping = amountAfterDiscount >= freeShippingThreshold;
+  const threshold = shipping.rate?.freeShippingThreshold;
+  const progress = threshold ? Math.min((amountAfterDiscount / threshold) * 100, 100) : 0;
+  const remainingForFreeShipping = Math.max((threshold ?? 0) - amountAfterDiscount, 0);
+  const hasFreeShipping = shipping.rate != null && shippingFee(shipping.rate, amountAfterDiscount) === 0;
   const finalPrice = amountAfterDiscount;
 
   const handleApplyPromo = useCallback(async () => {
@@ -215,7 +219,7 @@ export function CartDrawer() {
         ) : (
           <>
             {/* Free Shipping Progress */}
-            {showShippingEstimate && !hasFreeShipping && (
+            {showShippingEstimate && threshold != null && !hasFreeShipping && (
               <div className="px-6 py-3 bg-ecommerce-amber/5 border-b border-ecommerce-border">
                 <p className="text-xs text-ecommerce-text-secondary mb-1.5">
                   {t('homepage.cart.awayFromFree', { amount: `${CurrencyViewer(remainingForFreeShipping, currency)}` })}

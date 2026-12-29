@@ -1,11 +1,11 @@
 'use client';
 
+import {useShipping} from '@(home)/checkout/use-shipping';
+
 import { motion, useInView } from 'framer-motion';
 import { Truck, Shield, RotateCcw, Headphones, BadgePercent, Zap, ShieldCheck } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 function AnimatedMetric({ value, suffix = '' }: Readonly<{ value: number; suffix: string }>) {
   const [count, setCount] = useState(0);
@@ -61,15 +61,14 @@ type TrustFeature = {
 };
 
 export function TrustSection() {
+  const shipping = useShipping();
   const t = useTranslations('homepage.trust');
 
   const features: TrustFeature[] = [
     {
       icon: Truck,
-      title: t('freeShipping'),
-      description: t('freeShippingDescription', {
-        amount: CurrencyViewer(CONFIG.FREE_SHIPPING_THRESHOLD, CONFIG.DEFAULT_CURRENCY),
-      }),
+      title: shipping.title,
+      description: shipping.description,
       metric: t('metricFree'),
       metricValue: 0,
       metricSuffix: '',

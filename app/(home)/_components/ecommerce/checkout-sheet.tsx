@@ -1,5 +1,7 @@
 'use client';
 
+import {useShipping} from '@(home)/checkout/use-shipping';
+
 import { useCartStore } from '../../_lib/store';
 import {
   Shield, Lock, Truck, ChevronRight
@@ -7,9 +9,9 @@ import {
 import { useTranslations } from 'next-intl';
 import { Button } from '../ui/button';
 import { useRouter } from 'next/navigation';
-import CONFIG from '@root/config';
 
 export function CheckoutSheet() {
+  const shipping = useShipping();
   const { items, isCartOpen, setCartOpen } = useCartStore();
   const t = useTranslations();
   const navigate = useRouter();
@@ -38,7 +40,7 @@ export function CheckoutSheet() {
               <Shield size={10} /> {t('homepage.hero.securePayment')}
             </div>
             <div className="flex items-center gap-1 text-[10px] text-ecommerce-text-muted">
-              <Truck size={10} /> {t('homepage.hero.onOrders', { amount: CONFIG.FREE_SHIPPING_THRESHOLD })}
+              <Truck size={10} /> {shipping.description}
             </div>
           </div>
         </div>

@@ -2,25 +2,39 @@ import PaymentProvider from '@root/app/types/enums/PaymentProvider';
 import {useTranslations} from 'next-intl';
 import {checkoutProvider} from './providers';
 import {useState} from 'react';
-import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
+import {useQuery} from '@tanstack/react-query';
+import Fetch from '@root/utils/Fetch';
+import type Result from '@root/app/types/Result';
+import type {CheckoutGateway} from './gateway';
 import CONFIG from '@root/config';
 import {useCheckoutGateway} from './gateway';
 
 // Wallet and gift cards use the same public checkout terms. Never reuse a toman preset in USD or EUR.
-export function useFunding(token?: string) {
+export function useFunding(token?: string, kind: 'topUp' | 'giftCard' = 'topUp') {
   const {gateway, loading} = useCheckoutGateway(token);
   const t = useTranslations('homepage.paymentPage');
   const provider = checkoutProvider(gateway);
   const providerLabel = provider?.labelKey ? t(provider.labelKey) : provider?.label;
   const paymentInfo = !token || loading ? null : providerLabel ?? t('gatewayUnavailable');
-  const {currency, fundingMinimum: minimum, fundingMaximum: maximum} = gateway;
-  const presets = currency === CurrencyTypes.Toman ? CONFIG.CREDIT_TOPUP_PRESETS : [5, 10, 25, 50, 100, 200];
+  // Guest previews never supply the provider for an authenticated purchase.
+  const guest = useQuery({
+    queryKey: ['wallet-preview'], enabled: !token,
+    queryFn: async () => {
+      const result = await Fetch.Get<Result<Pick<CheckoutGateway, 'currency' | 'wallet'>>>(
+        CONFIG.API_BASEPATH + '/Order/Wallet', {cache: 'no-store'});
+      return result.succeeded ? result.data ?? null : null;
+    },
+  });
+  const {currency, wallet} = (!token && guest.data) || gateway;
+  const {minimumAmount: minimum, maximumAmount: maximum, presets, enabled, precision} = wallet[kind];
+  const unavailable = (token ? loading : guest.isPending) ? null : t('fundingUnavailable');
+  const expiry = wallet.expirationMonths ? t('validMonths', {months: wallet.expirationMonths}) : t('neverExpires');
   const [selected, select] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState<number | null>(null);
-  const amount = selected ?? presets[1];
+  const amount = selected ?? presets[1] ?? presets[0] ?? minimum;
   const faceValue = customAmount ?? amount;
-  const amountValid = gateway.provider != null && faceValue >= minimum && faceValue <= maximum;
-  return {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount, faceValue,
+  const amountValid = enabled && (!token || gateway.provider != null) && Number(faceValue.toFixed(precision)) === faceValue && faceValue >= minimum && faceValue <= maximum;
+  return {wallet, enabled, unavailable, expiry, paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount, faceValue,
     amountValid, route: {paymentProviderId: gateway.provider, currencyType: currency}};
 }
 

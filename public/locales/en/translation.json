@@ -1522,6 +1522,16 @@
       "viewWallet": "View my wallet"
     },
     "paymentPage": {
+      "walletTotalChanged": "The order total changed. Review your wallet payment before continuing.",
+      "fundingUnavailable": "Purchases are currently unavailable.",
+      "validMonths": "Valid for {months} months from issue.",
+      "neverExpires": "No expiration date.",
+      "standardShipping": "Standard shipping",
+      "shippingUnavailable": "Shipping is unavailable for this order. Reload checkout or contact the shop.",
+      "allOrdersFree": "Free on all orders",
+      "flatShippingRate": "Flat rate of {amount}",
+      "shippingAtCheckout": "Calculated at checkout",
+      "shippingThreshold": "Free shipping from {amount}",
       "loading": "Loading...",
       "title": "Checkout",
       "breadcrumbHome": "Home",
@@ -3729,6 +3739,8 @@
     }
   },
   "apiErrors": {
+    "WalletActionUnavailable": "This wallet or gift card action is unavailable.",
+    "WalletCreditUnavailable": "Wallet credit cannot be applied in this amount.",
     "GiftCardAlreadyRedeemed": "This gift card has already been redeemed",
     "GiftCardCodeInvalid": "Invalid gift card code",
     "GiftCardNotFound": "Gift card not found",

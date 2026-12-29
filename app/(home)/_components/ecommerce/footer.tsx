@@ -1,5 +1,7 @@
 'use client';
 
+import {useShipping} from '@(home)/checkout/use-shipping';
+
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Facebook, Twitter, Instagram, Youtube, MapPin, Phone, Mail, CreditCard, Truck, Shield, RotateCcw, Send, ArrowUp, Heart, Zap, Tag, Package } from 'lucide-react';
@@ -9,7 +11,6 @@ import { useTranslations } from 'next-intl';
 import HomePageService from '../../_services/HomePageService';
 import {isValidEmail, normalizeEmail} from '../../_lib/utils';
 import {INPUT_LIMITS} from '../../_lib/input-limits';
-import CurrencyViewer from '@root/utils/CurrencyViewer';
 import CONFIG from '@root/config';
 import Enamad from './Enamad';
 import BrandLogo from './brand-logo';
@@ -51,6 +52,7 @@ function useFooterLinks() {
 }
 
 export function Footer() {
+  const shipping = useShipping();
   const t = useTranslations();
   const [email, setEmail] = useState('');
 
@@ -150,8 +152,8 @@ export function Footer() {
             {[
               { icon: CreditCard, title: t('homepage.footer.securePayments'), desc: t('homepage.footer.sslEncryptedCheckout') },
               {
-                icon: Truck, title: t('homepage.footer.expressDelivery'),
-                desc: t('homepage.footer.freeOnOrders', { amount: CurrencyViewer(CONFIG.FREE_SHIPPING_THRESHOLD, CONFIG.DEFAULT_CURRENCY) })
+                icon: Truck, title: shipping.title,
+                desc: shipping.description
               },
               { icon: RotateCcw, title: t('homepage.footer.easyReturnsFooter'), desc: t('homepage.footer.returnGuarantee') },
             ].map((item) => (

@@ -1,3 +1,5 @@
+import type {ShippingRate, ShippingPaymentMode} from './shipping';
+import ShippingMethod from '@root/app/types/enums/ShippingMethod';
 import PaymentProvider from '@root/app/types/enums/PaymentProvider';
 import {checkoutProvider} from './providers';
 import {createContext, useContext, useEffect, useState} from 'react';
@@ -5,22 +7,43 @@ import PaymentMethod from '@root/app/types/enums/PaymentMethod';
 import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
 import MyOrderService from '../_services/MyOrderService';
 
+export interface AmountPolicy {
+  enabled: boolean;
+  minimumAmount: number;
+  maximumAmount: number;
+  precision: number;
+  presets: number[];
+}
+
+interface WalletPolicy {
+  topUp: AmountPolicy;
+  withdrawal: AmountPolicy;
+  giftCard: AmountPolicy;
+  allowCheckout: boolean;
+  allowPartialPayment: boolean;
+  allowRedemption: boolean;
+  allowEmailDelivery: boolean;
+  expirationMonths: number;
+}
+
+const disabled = {enabled: false, minimumAmount: 0, maximumAmount: 0, precision: 0, presets: []};
+
 // Public checkout terms only. Provider credentials stay on the server.
-export interface CheckoutGateway {
+export interface CheckoutGateway extends ShippingRate {
   method: PaymentMethod | null;
   provider: PaymentProvider | null;
-  currency: CurrencyTypes;
-  fundingMinimum: number;
-  fundingMaximum: number;
-  shippingCost: number;
-  freeShippingThreshold: number;
+  shippingMethodId: ShippingMethod;
+  shippingPaymentMode: ShippingPaymentMode;
+  wallet: WalletPolicy;
   giftWrapAmount: number;
 }
 
 // Fail closed when settings cannot be loaded. Online has numeric value zero.
 const unavailable: CheckoutGateway = {
-  fundingMinimum: 0, fundingMaximum: 0,
-  method: null, provider: null, currency: CurrencyTypes.None, shippingCost: 0, freeShippingThreshold: 0, giftWrapAmount: 0,
+  wallet: {topUp: disabled, withdrawal: disabled, giftCard: disabled, allowCheckout: false,
+    allowPartialPayment: false, allowRedemption: false, allowEmailDelivery: false, expirationMonths: 0},
+  shippingAvailable: false, shippingMethodId: ShippingMethod.Ground, shippingPaymentMode: 'CustomerChoice',
+  method: null, provider: null, currency: CurrencyTypes.None, shippingCost: 0, freeShippingThreshold: null, giftWrapAmount: 0,
 };
 
 export const GatewayContext = createContext(unavailable);
@@ -36,7 +59,9 @@ export function useCheckoutGateway(token?: string) {
     new MyOrderService(token).getCheckoutGateway().then(result => {
       // Only expose methods this storefront knows how to display and submit.
       const data = result.data;
-      if (active) setGateway(result.succeeded && data && checkoutProvider(data) ? data : {...unavailable, currency: data?.currency ?? CurrencyTypes.None});
+      if (active) setGateway(result.succeeded && data?.wallet
+        ? checkoutProvider(data) ? data : {...data, method: null, provider: null}
+        : unavailable);
     }).catch(() => { if (active) setGateway(unavailable); });
     return () => { active = false; };
   }, [token]);

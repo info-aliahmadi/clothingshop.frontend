@@ -52,7 +52,7 @@ function WalletPageInner() {
   const {data: session, status} = useSession();
 
   const {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount,
-    faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
+    enabled, unavailable, faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
   const [purchasing, setPurchasing] = useState(false);
   const [paymentFailed, setPaymentFailed] = useState(false);
   const [failMessage, setFailMessage] = useState<string | null>(null);
@@ -238,7 +238,7 @@ function WalletPageInner() {
               </Card>
             )}
 
-            <Card className="border-ecommerce-border">
+            {enabled ? (<Card className="border-ecommerce-border">
               <CardHeader>
                 <CardTitle className="text-lg">{t('topUpTitle')}</CardTitle>
               </CardHeader>
@@ -319,7 +319,7 @@ function WalletPageInner() {
                   )}
                 </Button>
               </CardContent>
-            </Card>
+            </Card>) : <p role="status">{unavailable}</p>}
           </div>
         </main>
         <Footer />

@@ -139,7 +139,7 @@ export function WalletTab() {
   const [redeemCode, setRedeemCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
   const {paymentInfo, currency, minimum, maximum, presets, amount, select, customAmount, setCustomAmount,
-    faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
+    wallet, enabled, faceValue, amountValid, route} = useFunding(session?.user?.accessToken);
   const [topUpLoading, setTopUpLoading] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [withdrawals, setWithdrawals] = useState<CreditWithdrawalRequestModel[]>(
@@ -313,21 +313,20 @@ export function WalletTab() {
                   </p>
                 )}
               </div>
-              <Button
+              {wallet.withdrawal.enabled && (<Button
                 type="button"
                 variant="outline"
                 className="border-ecommerce-border hover:border-ecommerce-red hover:text-ecommerce-red shrink-0"
-                disabled={currency !== CONFIG.DEFAULT_CURRENCY}
                 onClick={() => setWithdrawDialogOpen(true)}>
                 <ArrowDownToLine className="w-4 h-4 me-1.5" />
                 {t('requestRefund')}
-              </Button>
+              </Button>)}
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border-ecommerce-border bg-ecommerce-surface">
+      {enabled && (<Card className="border-ecommerce-border bg-ecommerce-surface">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Plus className="w-4 h-4" />
@@ -396,9 +395,9 @@ export function WalletTab() {
             </Link>
           </p>
         </CardContent>
-      </Card>
+      </Card>)}
 
-      <Card className="border-ecommerce-border bg-ecommerce-surface">
+      {wallet.allowRedemption && (<Card className="border-ecommerce-border bg-ecommerce-surface">
         <CardHeader>
           <CardTitle className="text-base">{t('redeemTitle')}</CardTitle>
         </CardHeader>
@@ -429,7 +428,7 @@ export function WalletTab() {
             </Button>
           </div>
         </CardContent>
-      </Card>
+      </Card>)}
 
       <Card className="border-ecommerce-border bg-ecommerce-surface">
         <CardHeader>
@@ -802,7 +801,7 @@ export function WalletTab() {
       </Card>
 
       {jwt && (
-        <WithdrawalDialog
+        <WithdrawalDialog policy={wallet.withdrawal}
           open={withdrawDialogOpen}
           jwt={jwt}
           locale={locale}

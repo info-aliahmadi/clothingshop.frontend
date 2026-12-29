@@ -41,7 +41,7 @@ import {
   EmptyCart,
   PaymentResultStatus,
 } from './_components';
-import ShippingMethod from '@root/app/types/enums/ShippingMethod';
+import {collectShippingNow, shippingFee} from './shipping';
 import MyOrderService from '../_services/MyOrderService';
 import CreateOrderRequest, { CreateOrderItemRequest } from '../_types/Order/CreateOrderRequest';
 import PaymentMethod from '@root/app/types/enums/PaymentMethod';
@@ -418,7 +418,7 @@ function CheckoutPageInner() {
   const subtotal = totalPrice();
   const savings = totalSavings();
   const tax = 0;
-  const payShippingNow = checkoutPersist.payShippingNow;
+  const payShippingNow = collectShippingNow(gateway.shippingPaymentMode, checkoutPersist.payShippingNow);
   const giftWrap = checkoutPersist.giftWrap;
 
   const discountAmount = useMemo(() => {
@@ -428,24 +428,23 @@ function CheckoutPageInner() {
   }, [discountModel, items]);
 
   const amountAfterDiscount = subtotal - discountAmount;
-  const baseShippingCost =
-    amountAfterDiscount >= gateway.freeShippingThreshold
-      ? 0
-      : gateway.shippingCost;
+  const baseShippingCost = shippingFee(gateway, amountAfterDiscount);
   const shippingCost = payShippingNow ? baseShippingCost : 0;
   const giftWrapCost =
     giftWrap ? gateway.giftWrapAmount : 0;
   const total = amountAfterDiscount + shippingCost + tax + giftWrapCost;
 
   // The balance API returns only the wallet for the current shop currency.
-  const storeCreditAllowed = gateway.method === PaymentMethod.Online;
+  const partial = gateway.wallet.allowPartialPayment;
+  const storeCreditAllowed = gateway.method === PaymentMethod.Online && gateway.wallet.allowCheckout &&
+    (partial || storeCreditBalance >= total);
 
   const storeCreditAmount = useMemo(() => {
     if (!applyStoreCredit || !storeCreditAllowed || storeCreditBalance <= 0) {
       return 0;
     }
     const requested =
-      storeCreditInput == null ? storeCreditBalance : storeCreditInput;
+      !partial || storeCreditInput == null ? storeCreditBalance : storeCreditInput;
     if (!Number.isFinite(requested) || requested <= 0) return 0;
     return Math.min(
       requested,
@@ -453,7 +452,7 @@ function CheckoutPageInner() {
       total,
     );
   }, [
-    applyStoreCredit,
+    partial, applyStoreCredit,
     storeCreditAllowed,
     storeCreditBalance,
     storeCreditInput,
@@ -789,7 +788,7 @@ function CheckoutPageInner() {
   );
 
   const handlePlaceOrder = useCallback(async () => {
-    if (gateway.method == null) return;
+    if (gateway.method == null || !gateway.shippingAvailable) return;
     if (!session?.user?.accessToken) {
       toast.error(t('loginRequired'));
       router.push('/login?callbackUrl=/checkout');
@@ -841,10 +840,7 @@ function CheckoutPageInner() {
           : 0;
       const syncedAfterDiscount = syncedSubtotal - syncedDiscount;
       // Recalculate shipping from the refreshed cart using the same terms shown during review.
-      const syncedBaseShipping =
-        syncedAfterDiscount >= gateway.freeShippingThreshold
-          ? 0
-          : gateway.shippingCost;
+      const syncedBaseShipping = shippingFee(gateway, syncedAfterDiscount);
       const syncedShippingCost = payShippingNow ? syncedBaseShipping : 0;
       const syncedGiftWrapCost =
         giftWrap ? gateway.giftWrapAmount : 0;
@@ -860,6 +856,12 @@ function CheckoutPageInner() {
           : null,
       ].filter(Boolean);
 
+      // Never silently switch a full-wallet order to an online charge after a price refresh.
+      if (!partial && storeCreditAmount > 0 && storeCreditAmount !== syncedTotal) {
+        setPlaceOrderError(t('walletTotalChanged'));
+        return;
+      }
+
       const creditForOrder =
         !storeCreditAllowed
           ? 0
@@ -871,7 +873,7 @@ function CheckoutPageInner() {
 
       const order: CreateOrderRequest = {
         addressId: shipping.addressId || null,
-        shippingMethodId: ShippingMethod.Ground,
+        shippingMethodId: gateway.shippingMethodId,
         payShippingNow: payShippingNow,
         paymentMethodId: gateway.method,
         paymentProviderId: gateway.provider,
@@ -986,7 +988,7 @@ function CheckoutPageInner() {
     router,
     t,
     discountModel,
-    storeCreditAmount,
+    partial, storeCreditAmount,
     storeCreditBalance,
   ]);
 
@@ -1077,6 +1079,10 @@ function CheckoutPageInner() {
   }
   if (gateway.method == null && currentStep < 4 && items.length > 0) {
     return <main className="p-12 text-center" role="alert">{t('gatewayUnavailable')}</main>;
+  }
+
+  if (!gateway.shippingAvailable && currentStep < 4 && items.length > 0) {
+    return <main className="p-12 text-center" role="alert">{t('shippingUnavailable')}</main>;
   }
 
   if (items.length === 0 && currentStep < 4 && !hasPendingPaymentResult && !paymentResult) {
@@ -1173,7 +1179,7 @@ function CheckoutPageInner() {
                       storeCreditInput={storeCreditInput}
                       storeCreditAllowed={storeCreditAllowed}
                       onApplyStoreCreditChange={setApplyStoreCredit}
-                      onStoreCreditInputChange={setStoreCreditInput}
+                      onStoreCreditInputChange={partial ? setStoreCreditInput : undefined}
                       giftWrap={giftWrap}
                       giftWrapCost={giftWrapCost}
                       onGiftWrapChange={handleGiftWrapChange}
@@ -1297,7 +1303,7 @@ function CheckoutPageInner() {
                       storeCreditInput={storeCreditInput}
                       storeCreditAllowed={storeCreditAllowed}
                       onApplyStoreCreditChange={setApplyStoreCredit}
-                      onStoreCreditInputChange={setStoreCreditInput}
+                      onStoreCreditInputChange={partial ? setStoreCreditInput : undefined}
                       giftWrap={giftWrap}
                       giftWrapCost={giftWrapCost}
                       onGiftWrapChange={handleGiftWrapChange}

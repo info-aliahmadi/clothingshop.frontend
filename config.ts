@@ -92,25 +92,12 @@ const CONFIG = {
     base: 1,
     lg: 2,
   } as const,
-  SHIPPING_COST: 250_000, // fixed shipping when (subtotal − discount) is below threshold
-  FREE_SHIPPING_THRESHOLD: 2_000_000, // free shipping when (subtotal − discount) reaches this (matches backend)
-  /** Gift card face-value limits (Toman) — must match Hydra.Kernel.DefaultSetting */
-  GIFT_CARD_MIN_AMOUNT: 50_000,
-  GIFT_CARD_MAX_AMOUNT: 50_000_000,
-  GIFT_CARD_PRESETS: [250_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000] as const,
   /**
    * Gift wrap (Toman) — must match Hydra.Kernel.DefaultSetting.
    * Charge is off for now (free); set GIFT_WRAP_CHARGE_ENABLED true later to apply amount.
    */
   GIFT_WRAP_AMOUNT: 10_000,
   GIFT_WRAP_CHARGE_ENABLED: true,
-  /** Wallet top-up presets (Toman) — same range as gift cards */
-  CREDIT_TOPUP_MIN_AMOUNT: 50_000,
-  CREDIT_TOPUP_MAX_AMOUNT: 50_000_000,
-  CREDIT_TOPUP_PRESETS: [250_000, 500_000, 1_000_000, 2_000_000, 5_000_000, 10_000_000] as const,
-  /** Cash withdrawal limits (Toman) — must match Hydra.Kernel.DefaultSetting */
-  CREDIT_WITHDRAWAL_MIN_AMOUNT: 50_000,
-  CREDIT_WITHDRAWAL_MAX_AMOUNT: 50_000_000,
   /** sessionStorage key set before Zarinpal redirect for gift-card purchases */
   PENDING_PAYMENT_KIND_KEY: 'clothingshopPendingPaymentKind',
   CONTACT_PHONE_NUMBER: '09009092257',

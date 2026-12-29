@@ -1,5 +1,7 @@
 'use client';
 
+import {useShipping} from '@(home)/checkout/use-shipping';
+
 import { ArrowRight, Truck, Shield, RotateCcw, Headphones, Sparkles, Zap, Clock } from 'lucide-react';
 import { Button } from '../ui/button';
 import Link from 'next/link';
@@ -11,7 +13,6 @@ import HomePageService from '../../_services/HomePageService';
 import CONFIG from '@root/config';
 import SlideshowDisplayModel from '../../_types/SlideshowDisplayModel';
 import { GetImage } from '../../_lib/utils';
-import CurrencyViewer from '@root/utils/CurrencyViewer';
 
 interface SlideModel {
   header?: string;
@@ -450,10 +451,11 @@ function HeroCarousel() {
 }
 
 export function HeroSection() {
+  const shipping = useShipping();
   const t = useTranslations();
 
   const features = [
-    { icon: Truck, title: t('homepage.hero.freeShipping'), desc: t('homepage.hero.onOrders', { amount: CurrencyViewer(CONFIG.FREE_SHIPPING_THRESHOLD, CONFIG.DEFAULT_CURRENCY) }) },
+    { icon: Truck, title: shipping.title, desc: shipping.description },
     { icon: Shield, title: t('homepage.hero.securePayment'), desc: t('homepage.hero.protected') },
     { icon: RotateCcw, title: t('homepage.hero.easyReturns'), desc: t('homepage.hero.returnPolicy') },
     { icon: Headphones, title: t('homepage.hero.support247'), desc: t('homepage.hero.helpCenter') },

@@ -1512,6 +1512,16 @@
       "viewWallet": "مشاهده کیف پول من"
     },
     "paymentPage": {
+      "walletTotalChanged": "مبلغ سفارش تغییر کرد. پیش از ادامه، پرداخت با کیف پول را بررسی کنید.",
+      "fundingUnavailable": "در حال حاضر امکان خرید وجود ندارد.",
+      "validMonths": "مدت اعتبار از زمان صدور {months} ماه است.",
+      "neverExpires": "بدون تاریخ انقضا.",
+      "standardShipping": "ارسال عادی",
+      "shippingUnavailable": "ارسال برای این سفارش در دسترس نیست. صفحه تسویه‌حساب را دوباره بارگذاری کنید یا با فروشگاه تماس بگیرید.",
+      "allOrdersFree": "ارسال رایگان برای همه سفارش‌ها",
+      "flatShippingRate": "هزینه ثابت {amount}",
+      "shippingAtCheckout": "محاسبه در تسویه‌حساب",
+      "shippingThreshold": "ارسال رایگان از {amount}",
       "loading": "در حال بارگیری...",
       "title": "تکمیل خرید",
       "breadcrumbHome": "خانه",
@@ -3732,6 +3742,8 @@
     }
   },
   "apiErrors": {
+    "WalletActionUnavailable": "این عملیات کیف پول یا کارت هدیه در دسترس نیست.",
+    "WalletCreditUnavailable": "امکان استفاده از این مبلغ اعتبار کیف پول وجود ندارد.",
     "GiftCardAlreadyRedeemed": "این کارت هدیه قبلاً استفاده شده است",
     "GiftCardCodeInvalid": "کد کارت هدیه نامعتبر است",
     "GiftCardNotFound": "کارت هدیه یافت نشد",
