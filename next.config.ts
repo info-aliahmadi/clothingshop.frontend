@@ -5,32 +5,25 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   typescript: {
     ignoreBuildErrors: true,
   },
   // For Next.js 13 and later, you can use the `images` configuration to allow loading images from external domains
   images: {
+    // Uploaded images are handled by the deployment proxy under /api.
+    unoptimized: process.env.NODE_ENV === 'production',
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'localhost',
-        port: process.env.NEXT_PUBLIC_API_BASE_URL?.includes('https://localhost:7134') ? '7134' : '80',
+        port: '7134',
         pathname: '/**',
       },
       {
         protocol: 'http',
         hostname: 'localhost',
         port: '3000',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'api.kidytoy.ir',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'kidytoy.ir',
         pathname: '/**',
       },
     ],

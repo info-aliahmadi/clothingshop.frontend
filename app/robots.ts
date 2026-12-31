@@ -2,7 +2,7 @@ import type {MetadataRoute} from 'next';
 import CONFIG from '@root/config';
 
 export default function robots(): MetadataRoute.Robots {
-  const base = (CONFIG.FRONT_PATH || 'https://kidytoy.ir').replace(/\/$/, '');
+  const base = (CONFIG.FRONT_PATH).replace(/\/$/, '');
 
   return {
     rules: [
@@ -30,3 +30,5 @@ export default function robots(): MetadataRoute.Robots {
     host: base,
   };
 }
+
+export const dynamic = 'force-dynamic';

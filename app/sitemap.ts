@@ -30,14 +30,13 @@ type ArticleSitemapItem = {
 };
 
 function siteBase(): string {
-  return (CONFIG.FRONT_PATH || 'https://kidytoy.ir').replace(/\/$/, '');
+  return (CONFIG.FRONT_PATH).replace(/\/$/, '');
 }
 
 function apiBase(): string {
   return (
     CONFIG.API_BASEPATH_INTERNAL ||
-    CONFIG.API_BASEPATH ||
-    'https://api.kidytoy.ir'
+    CONFIG.API_BASEPATH
   ).replace(/\/$/, '');
 }
 
@@ -142,3 +141,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...staticRoutes, ...productEntries, ...articleEntries, ...pageEntries];
 }
+
+export const dynamic = 'force-dynamic';

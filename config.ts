@@ -1,3 +1,4 @@
+import { publicOrigin, publicApi, internalApi } from '@root/utils/runtime';
 import LanguageType from "./app/types/enums/LanguageType";
 import MeasureType from "./app/types/enums/MeasureType";
 import ThemeType from "./app/types/enums/ThemeType";
@@ -31,22 +32,22 @@ const CONFIG = {
   DEFAULT_THEME: ThemeType.Light,
   DASHBOARD_THEME_MODE_STORAGE_NAME: 'clothingshopThemeMode',
   PRESET_COLOR: 'default',
-  DOMAIN: process.env.NEXT_PUBLIC_FRONT_URL,
+  get DOMAIN() { return publicOrigin(); },
   // Matches app/internal/auth. NEXTAUTH_URL supplies the deployment-specific origin and this path.
   AUTH_BASE_PATH: '/internal/auth',
-  API_BASEPATH: process.env.NEXT_PUBLIC_API_BASE_URL, // application api basepath
-  API_BASEPATH_INTERNAL: process.env.INTERNAL_API_URL, // application api basepath
-  UNKNOWN_IMAGE_BASEPATH: `${process.env.NEXT_PUBLIC_FRONT_URL}/images/unknown.png`,
-  UNKNOWN_USER_BASEPATH: `${process.env.NEXT_PUBLIC_FRONT_URL}/images/users/anonymous.png`,
-  AVATAR_BASEPATH: `${process.env.NEXT_PUBLIC_API_BASE_URL}/avatar/`,
-  PRODUCT_BASEPATH: `${process.env.NEXT_PUBLIC_API_BASE_URL}/productimage/`,
-  CATEGORY_BASEPATH: `${process.env.NEXT_PUBLIC_API_BASE_URL}/categoryimage/`,
+  get API_BASEPATH() { return publicApi(); },
+  get API_BASEPATH_INTERNAL() { return internalApi(); },
+  get UNKNOWN_IMAGE_BASEPATH() { return `${publicOrigin()}/images/unknown.png`; },
+  get UNKNOWN_USER_BASEPATH() { return `${publicOrigin()}/images/users/anonymous.png`; },
+  get AVATAR_BASEPATH() { return `${publicApi()}/avatar/`; },
+  get PRODUCT_BASEPATH() { return `${publicApi()}/productimage/`; },
+  get CATEGORY_BASEPATH() { return `${publicApi()}/categoryimage/`; },
   IMAGES_EXTENSIONS: ['.jpg', '.jpeg', '.tiff', '.tif', '.gif', '.bmp', '.png'],
   VIDEOS_EXTENSIONS: ['.mp4', '.h264', '.wmv', '.wav', '.avi', '.flv', '.mov', '.mkv', '.webm', '.ogg'],
-  LOGOUT_API_PATH: `${process.env.NEXT_PUBLIC_API_BASE_URL}/Auth/SignOut`,
-  FRONT_PATH: process.env.NEXT_PUBLIC_FRONT_URL,
-  DASHBOARD_PATH: `${process.env.NEXT_PUBLIC_FRONT_URL}/dashboard/`,
-  LOGIN_PATH: `${process.env.NEXT_PUBLIC_FRONT_URL}/login`,
+  get LOGOUT_API_PATH() { return `${publicApi()}/Auth/SignOut`; },
+  get FRONT_PATH() { return publicOrigin(); },
+  get DASHBOARD_PATH() { return `${publicOrigin()}/dashboard/`; },
+  get LOGIN_PATH() { return `${publicOrigin()}/login`; },
   /** Show phone + SMS OTP login tab. Keep false until an SMS plan is available. */
   ENABLE_PHONE_LOGIN: false,
   /** Show Google sign-in. Requires GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET and backend Authentication:Google:ClientId. */

@@ -1,3 +1,4 @@
+import { requestUrl } from '@root/utils/runtime';
 import {AUTH_TOKEN_EXPIRED_EVENT} from '@root/utils/authToken';
 
 function notifyTokenExpired(response: Response) {
@@ -49,7 +50,7 @@ export default class Fetch {
   static async Get<T>(url: string, config?: RequestInit): Promise<T> {
     return new Promise(async (resolve, reject) => {
       try {
-        const response = await fetch(url, {
+        const response = await fetch(requestUrl(url), {
           method: 'GET',
           ...config,
         });
@@ -87,7 +88,7 @@ export default class Fetch {
   ): Promise<T> {
     return new Promise(async (resolve, reject) => {
       try {
-        const response = await fetch(url, {
+        const response = await fetch(requestUrl(url), {
           method: 'POST',
           headers: {
             ...config?.headers,
@@ -115,7 +116,7 @@ export default class Fetch {
   static async Delete<T>(url: string, config?: RequestInit): Promise<T> {
     return new Promise(async (resolve, reject) => {
       try {
-        const response = await fetch(url, {
+        const response = await fetch(requestUrl(url), {
           method: 'DELETE',
           ...config,
         });
@@ -141,7 +142,7 @@ export default class Fetch {
     config?: RequestInit,
     fileName?: string,
   ): Promise<void> {
-    const response = await fetch(url, {
+    const response = await fetch(requestUrl(url), {
       method: 'GET',
       ...config,
     });
@@ -178,7 +179,7 @@ export default class Fetch {
     config?: RequestInit,
     fileName?: string,
   ): Promise<void> {
-    const response = await fetch(url, {
+    const response = await fetch(requestUrl(url), {
       method: 'POST',
       ...config,
       body: body ? JSON.stringify(body) : undefined,

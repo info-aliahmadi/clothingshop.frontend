@@ -4,7 +4,7 @@ import CONFIG from '@root/config';
 const DEFAULT_OG_IMAGE = '/images/clothshop-share.png';
 
 export function siteOrigin(): string {
-  return (CONFIG.FRONT_PATH || CONFIG.DOMAIN || 'https://kidytoy.ir').replace(
+  return (CONFIG.FRONT_PATH || CONFIG.DOMAIN).replace(
     /\/$/,
     '',
   );

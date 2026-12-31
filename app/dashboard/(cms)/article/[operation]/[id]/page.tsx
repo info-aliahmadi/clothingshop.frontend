@@ -351,7 +351,7 @@ export default function AddOrEditArticle({
             const bodyStats = getBodyStats(values.body);
             const slugSegment = slugifyArticleSubject(values.subject);
             const humanReadablePath = `/blog/${operation === 'edit' && id > 0 ? id : 'id'}/${slugSegment}`;
-            const domainDisplay = (CONFIG.DOMAIN || 'https://kidytoy.ir').replace(/\/$/, '');
+            const domainDisplay = (CONFIG.DOMAIN).replace(/\/$/, '');
 
             const metaTitleLen = values.metaTitle?.length ?? 0;
             const metaDescLen = values.metaDescription?.length ?? 0;
