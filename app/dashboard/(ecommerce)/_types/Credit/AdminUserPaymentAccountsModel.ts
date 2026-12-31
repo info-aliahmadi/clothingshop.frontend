@@ -16,6 +16,7 @@ export const paymentPurposeLabelKeys: Record<number, string> = {
 };
 
 export interface AdminUserPaymentAccountModel {
+  currencyType: number;
   purpose: PaymentPurpose;
   id: number;
   orderId?: number | null;

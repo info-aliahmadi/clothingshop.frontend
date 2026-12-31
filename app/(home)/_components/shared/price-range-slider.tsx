@@ -1,8 +1,8 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
-import CONFIG from '@root/config';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
 import {Checkbox} from '../ui/checkbox';
 import {Label} from '../ui/label';
@@ -40,6 +40,7 @@ export function PriceRangeSlider({
   discountLabel,
   className,
 }: Readonly<PriceRangeSliderProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const [internalValue, setInternalValue] = useState<[number, number]>(value);
 
@@ -83,10 +84,10 @@ export function PriceRangeSlider({
     <div className={(className || '') + ' rtl-direction'}>
       <div className="flex items-center justify-between text-sm pb-2">
         <span className="text-ecommerce-text-primary font-medium">
-          {CurrencyViewer(internalValue[1], CONFIG.DEFAULT_CURRENCY)}
+          {CurrencyViewer(internalValue[1], shopCurrency)}
         </span>
         <span className="text-ecommerce-text-primary font-medium">
-          {CurrencyViewer(internalValue[0], CONFIG.DEFAULT_CURRENCY)}
+          {CurrencyViewer(internalValue[0], shopCurrency)}
         </span>
       </div>
       <Slider

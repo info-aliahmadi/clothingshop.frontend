@@ -163,7 +163,7 @@ export default function OrderReturnDataGrid() {
         type: 'number',
         size: 120,
         Cell: ({ row }) =>
-          row.original.requestedAmount.toCurrency(CONFIG.DEFAULT_CURRENCY),
+          row.original.requestedAmount.toCurrency(row.original.currencyType),
       },
       {
         accessorKey: 'approvedAmount',
@@ -172,7 +172,7 @@ export default function OrderReturnDataGrid() {
         size: 120,
         Cell: ({ row }) =>
           row.original.approvedAmount > 0
-            ? row.original.approvedAmount.toCurrency(CONFIG.DEFAULT_CURRENCY)
+            ? row.original.approvedAmount.toCurrency(row.original.currencyType)
             : '-',
       },
       {
@@ -397,12 +397,12 @@ export default function OrderReturnDataGrid() {
                             <TableCell align="right">{item.quantity}</TableCell>
                             <TableCell align="right">
                               {item.unitRefundAmount.toCurrency(
-                                CONFIG.DEFAULT_CURRENCY,
+                                data.currencyType,
                               )}
                             </TableCell>
                             <TableCell align="right">
                               {lineAmount(item).toCurrency(
-                                CONFIG.DEFAULT_CURRENCY,
+                                data.currencyType,
                               )}
                             </TableCell>
                           </TableRow>

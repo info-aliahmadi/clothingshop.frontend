@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useUIStore } from '../../_lib/store';
@@ -12,11 +13,11 @@ import HomePageService from '../../_services/HomePageService';
 import ProductDisplayModel, { getProductPricing } from '../../_types/Product/ProductDisplayModel';
 import { GetImage, productPath } from '../../_lib/utils';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import { resolveLocale } from '@root/utils/resolver';
 import type { Locale } from '@root/locales/Language';
 
 export function TrendingCarousel() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const isRtl = resolveLocale(locale).direction === 'rtl';
@@ -191,9 +192,9 @@ export function TrendingCarousel() {
                           return totalStock === 0 ? (
                             t('homepage.common.outOfStock')
                           ) : hasMultipleVariants ? (
-                            `${CurrencyViewer(minSellPrice, CONFIG.DEFAULT_CURRENCY)} - ${CurrencyViewer(maxSellPrice, CONFIG.DEFAULT_CURRENCY)}`
+                            `${CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)} - ${CurrencyViewer(maxSellPrice, product.currencyType || shopCurrency)}`
                           ) : (
-                            CurrencyViewer(minSellPrice, CONFIG.DEFAULT_CURRENCY)
+                            CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)
                           );
                         })()}
                       </p>

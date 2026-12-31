@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import Box from '@mui/material/Box';
 import {Button, Chip, Stack} from '@mui/material';
 import MainCard from '@dashboard/_components/MainCard';
@@ -41,6 +42,7 @@ function statusColor(
 }
 
 export default function CreditWithdrawalDataGrid() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('');
   const {data: session} = useSession();
   const jwt = session?.accessToken;
@@ -102,7 +104,7 @@ export default function CreditWithdrawalDataGrid() {
         type: 'number',
         size: 120,
         Cell: ({row}) =>
-          row.original.amount.toCurrency(CONFIG.DEFAULT_CURRENCY),
+          row.original.amount.toCurrency(row.original.currencyType || shopCurrency),
       },
       {
         accessorKey: 'status',

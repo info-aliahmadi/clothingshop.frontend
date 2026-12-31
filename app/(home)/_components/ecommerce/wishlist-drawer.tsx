@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { X, Heart, ShoppingCart, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet';
 import { Button } from '../ui/button';
@@ -12,9 +13,9 @@ import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { GetImage } from '../../_lib/utils';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 export function WishlistDrawer({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const { items, totalCount } = useWishlistStore();
   const addToCart = useAddToCart();
   const removeFromWishlist = useRemoveFromWishlist();
@@ -90,9 +91,9 @@ export function WishlistDrawer({ open, onClose }: Readonly<{ open: boolean; onCl
                     </p>
                     <p className="text-xs text-ecommerce-text-muted mt-0.5">{item.categories.map(x => x.name + ",")}</p>
                     <div className="flex items-baseline gap-1.5 mt-1">
-                      <span className="text-sm font-bold text-ecommerce-text-primary">{CurrencyViewer(item.variant.sellPrice, CONFIG.DEFAULT_CURRENCY)}</span>
+                      <span className="text-sm font-bold text-ecommerce-text-primary">{CurrencyViewer(item.variant.sellPrice, item.variant.currencyType || shopCurrency)}</span>
                       {item.variant.oldSellPrice > 0 && item.variant.oldSellPrice > item.variant.sellPrice && (
-                        <span className="text-xs text-ecommerce-text-muted line-through">{CurrencyViewer(item.variant.oldSellPrice, CONFIG.DEFAULT_CURRENCY)}</span>
+                        <span className="text-xs text-ecommerce-text-muted line-through">{CurrencyViewer(item.variant.oldSellPrice, item.variant.currencyType || shopCurrency)}</span>
                       )}
                     </div>
                   </div>

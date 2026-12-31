@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ProductCard } from './product-card';
 import { useUIStore } from '../../_lib/store';
@@ -47,6 +48,7 @@ const SORT_MAP: Record<SortOption, SortingType> = {
 };
 
 export function ProductGrid() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const isRTL = resolveLocale(locale).direction === 'rtl';
@@ -213,8 +215,8 @@ export function ProductGrid() {
                 )}
                 {(sliderValue[0] > 0 || sliderValue[1] < maxPriceRange) && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ecommerce-red/10 text-ecommerce-red text-xs font-medium">
-                    {t('homepage.common.priceRange')}: {CurrencyViewer(sliderValue[0], CONFIG.DEFAULT_CURRENCY)} –
-                    {sliderValue[1] < maxPriceRange ? CurrencyViewer(sliderValue[1], CONFIG.DEFAULT_CURRENCY) : CurrencyViewer(maxPriceRange, CONFIG.DEFAULT_CURRENCY)}
+                    {t('homepage.common.priceRange')}: {CurrencyViewer(sliderValue[0], shopCurrency)} –
+                    {sliderValue[1] < maxPriceRange ? CurrencyViewer(sliderValue[1], shopCurrency) : CurrencyViewer(maxPriceRange, shopCurrency)}
                     <button onClick={handleClearPrice} className="hover:bg-ecommerce-red/20 rounded-full p-0.5 transition-colors"><X size={12} /></button>
                   </span>
                 )}

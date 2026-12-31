@@ -13,6 +13,7 @@ export interface CreateCreditWithdrawalRequest {
 }
 
 export default interface CreditWithdrawalRequestModel {
+  currencyType: number;
   id: number;
   userId: number;
   userName?: string | null;

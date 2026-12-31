@@ -32,9 +32,11 @@ const disabled = {enabled: false, minimumAmount: 0, maximumAmount: 0, precision:
 export interface CheckoutGateway extends ShippingRate {
   method: PaymentMethod | null;
   provider: PaymentProvider | null;
+  shippingRevision?: string;
   shippingMethodId: ShippingMethod;
   shippingPaymentMode: ShippingPaymentMode;
   wallet: WalletPolicy;
+  giftWrapEnabled: boolean;
   giftWrapAmount: number;
 }
 
@@ -43,13 +45,22 @@ const unavailable: CheckoutGateway = {
   wallet: {topUp: disabled, withdrawal: disabled, giftCard: disabled, allowCheckout: false,
     allowPartialPayment: false, allowRedemption: false, allowEmailDelivery: false, expirationMonths: 0},
   shippingAvailable: false, shippingMethodId: ShippingMethod.Ground, shippingPaymentMode: 'CustomerChoice',
-  method: null, provider: null, currency: CurrencyTypes.None, shippingCost: 0, freeShippingThreshold: null, giftWrapAmount: 0,
+  method: null, provider: null, currency: CurrencyTypes.None, shippingCost: 0, freeShippingThreshold: null, giftWrapEnabled: false, giftWrapAmount: 0,
 };
 
 export const GatewayContext = createContext(unavailable);
 export const useGateway = () => useContext(GatewayContext);
 
 export function useCheckoutGateway(token?: string) {
+  // Refresh open checkout and funding pages after an administrator updates the policy.
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    const changed = (event:StorageEvent) => {
+      if (event.key === 'hydra.wallet.updated') refresh(n=>n+1);
+    };
+    window.addEventListener('storage', changed);
+    return () => window.removeEventListener('storage', changed);
+  }, []);
   const [gateway, setGateway] = useState<CheckoutGateway>();
   useEffect(() => {
     if (!token) return;
@@ -64,6 +75,6 @@ export function useCheckoutGateway(token?: string) {
         : unavailable);
     }).catch(() => { if (active) setGateway(unavailable); });
     return () => { active = false; };
-  }, [token]);
+  }, [token, revision]);
   return {gateway: gateway ?? unavailable, loading: !gateway};
 }

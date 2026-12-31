@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -202,6 +203,7 @@ const DEFAULT_MAX_PRICE = 200_000_000;
 const STEP_PRICE = 50_000;
 // ── Main Component ────────────────────────────────────
 function ProductsPageContent() {
+  const {currencyType: shopCurrency} = useShopSettings();
 
   const t = useTranslations();
   const homePageService = new HomePageService();
@@ -484,7 +486,7 @@ function ProductsPageContent() {
       const max = filters.appliedMaxPrice || DEFAULT_MAX_PRICE;
       chips.push({
         key: 'price',
-        label: `${CurrencyViewer(Number(min), CONFIG.DEFAULT_CURRENCY)} - ${CurrencyViewer(Number(max), CONFIG.DEFAULT_CURRENCY)}`,
+        label: `${CurrencyViewer(Number(min), shopCurrency)} - ${CurrencyViewer(Number(max), shopCurrency)}`,
 
         onRemove: () =>
           setFilters((p) => ({
@@ -549,7 +551,7 @@ function ProductsPageContent() {
       });
     });
     return chips;
-  }, [filters, categoriesData, brandsData, tagsData, catalogAttributes, t, toggleCategory, toggleBrand, toggleTag, toggleAttribute, updateFilter]);
+  }, [shopCurrency, filters, categoriesData, brandsData, tagsData, catalogAttributes, t, toggleCategory, toggleBrand, toggleTag, toggleAttribute, updateFilter]);
 
   const toggleSection = (key: string, initiallyOpen = false) =>
     setExpandedSections((p) => ({ ...p, [key]: !(p[key] ?? initiallyOpen) }));

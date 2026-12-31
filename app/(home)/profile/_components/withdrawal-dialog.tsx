@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useMemo, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {AlertTriangle, ChevronDown, ChevronRight, Loader2, X} from 'lucide-react';
@@ -15,7 +16,6 @@ import CreditWithdrawalRequestModel, {
   CreditWithdrawalStatus,
 } from '../../_types/Order/CreditWithdrawalRequestModel';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import {DateTimeViewer, showDistanceToNow} from '@root/utils/DateViewer';
 import {resolveApiMessage} from '../../_lib/api-message';
 import LanguageType from '@root/app/types/enums/LanguageType';
@@ -41,6 +41,7 @@ export function WithdrawalDialog({
   onClose,
   onSuccess,
 }: Readonly<WithdrawalDialogProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('homepage.profile.wallet');
   const tApi = useTranslations('apiErrors');
   const [amount, setAmount] = useState<number | null>(null);
@@ -150,7 +151,7 @@ export function WithdrawalDialog({
                 setAmount(availableRounded > 0 ? availableRounded : null)
               }
               title={t('withdrawFillBalance')}>
-              {CurrencyViewer(availableBalance, CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(availableBalance, shopCurrency)}
             </button>
           </p>
           <div>
@@ -158,7 +159,7 @@ export function WithdrawalDialog({
             <div className="flex flex-wrap gap-2">
               {policy.presets.filter(value => value <= maxAllowed).map(value =>
                 <button type="button" key={value} className="rounded border p-2" onClick={() => setAmount(value)}>
-                  {CurrencyViewer(value, CONFIG.DEFAULT_CURRENCY)}
+                  {CurrencyViewer(value, shopCurrency)}
                 </button>)}
             </div>
             <CurrencyInput
@@ -169,7 +170,7 @@ export function WithdrawalDialog({
             />
             <p className="text-xs text-ecommerce-text-muted mt-1.5">
               {t('withdrawMaxHint', {
-                max: CurrencyViewer(maxAllowed, CONFIG.DEFAULT_CURRENCY),
+                max: CurrencyViewer(maxAllowed, shopCurrency),
               })}
             </p>
           </div>
@@ -240,7 +241,7 @@ export function WithdrawalDialog({
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-medium text-ecommerce-text-primary">
-                          {CurrencyViewer(w.amount, CONFIG.DEFAULT_CURRENCY)}
+                          {CurrencyViewer(w.amount, w.currencyType)}
                         </p>
                         <p className="text-xs text-ecommerce-text-muted truncate">
                           {showDistanceToNow(locale, new Date(w.createdOnUtc))}

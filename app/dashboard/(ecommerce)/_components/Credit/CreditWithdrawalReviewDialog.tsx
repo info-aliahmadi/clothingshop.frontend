@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {
@@ -13,7 +14,6 @@ import {
 } from '@mui/material';
 import Dialog from '@dashboard/_components/ResponsiveDialog';
 import CreditWithdrawalRequestModel from '../../_types/Credit/CreditWithdrawalRequestModel';
-import CONFIG from '@root/config';
 
 export type CreditWithdrawalReviewMode = 'paid' | 'reject';
 
@@ -37,6 +37,7 @@ export default function CreditWithdrawalReviewDialog({
   onClose,
   onConfirm,
 }: Readonly<CreditWithdrawalReviewDialogProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('');
   const fieldsName = 'fields.creditWithdrawal.';
   const [payoutReference, setPayoutReference] = useState('');
@@ -71,7 +72,7 @@ export default function CreditWithdrawalReviewDialog({
           <Typography variant="body2" color="text.secondary">
             {t(fieldsName + 'reviewHint', {
               id: row.id,
-              amount: row.amount.toCurrency(CONFIG.DEFAULT_CURRENCY),
+              amount: row.amount.toCurrency(row.currencyType || shopCurrency),
               user: row.userName || row.userEmail || `#${row.userId}`,
             })}
           </Typography>

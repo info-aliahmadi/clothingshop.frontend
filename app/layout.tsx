@@ -1,3 +1,4 @@
+import ShopSettingsProvider from './ShopSettingsProvider';
 import { NextIntlClientProvider } from 'next-intl';
 import DirectionProvider from '@root/i18n/direction-provider';
 import { getLocale } from 'next-intl/server';
@@ -36,7 +37,7 @@ export default async function RootLayout({
       >
         <NextIntlClientProvider>
           <DirectionProvider>
-            {children}
+            <ShopSettingsProvider>{children}</ShopSettingsProvider>
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>

@@ -1,5 +1,6 @@
 'use client';
 
+import {useProductCurrency} from '@root/app/ShopSettingsProvider';
 import { Heart, ShoppingCart, Check, Minus, Plus, Shield, Truck, RotateCcw } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -28,6 +29,7 @@ import { getAvailableStock } from '../../_types/Product/InventoryDisplayModel';
 import ReviewSummary from '../../products/[slug]/_components/ReviewSummary';
 
 function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ product: ProductDisplayModel; onClose: () => void }>) {
+  
   const t = useTranslations();
   const addToCart = useAddToCart();
   const { isInWishlist } = useWishlistStore();
@@ -55,6 +57,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
   });
 
   const product = fullProduct ?? initialProduct;
+  const {shopCurrency, defaultCurrency, wrongUnit} = useProductCurrency(product.currencyType);
   // Switching variants changes the amount while the product determines the display currency.
   const { cheapestVariant: defaultCheapest, totalStock } = getProductPricing(product.variants ?? []);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariantDisplayModel | null>(defaultCheapest ?? null);
@@ -110,7 +113,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
       manufacturers: product.manufacturers,
     });
     toast.success(t('homepage.cart.itemAdded', { name: product.name }), {
-      description: `${t('homepage.quickView.quantity')}: ${quantity} × ${CurrencyViewer(activeVariant.sellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}`,
+      description: `${t('homepage.quickView.quantity')}: ${quantity} × ${CurrencyViewer(activeVariant.sellPrice, product.currencyType || shopCurrency)}`,
       action: { label: t('homepage.cart.viewCart'), onClick: () => useCartStore.getState().setCartOpen(true) },
     });
     setAddedToCart(true);
@@ -137,7 +140,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
     toast.success(wishlisted ? t('homepage.wishlist.removed') : t('homepage.wishlist.added'));
   };
 
-  const addToCartButton = (
+  const addToCartButton = wrongUnit ? <span className="text-xs font-medium text-ecommerce-amber">{t('pages.currencyReview.unavailable', {code: defaultCurrency})}</span> : (
     <Button
       onClick={handleAddToCart}
       disabled={stock === 0 || addedToCart || !activeVariant}
@@ -229,13 +232,13 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
           ) : (
             <div className="flex flex-wrap items-baseline gap-2 sm:gap-3 mt-4">
               <span className="text-2xl sm:text-3xl font-bold text-ecommerce-text-primary">
-                {CurrencyViewer(activeVariant?.sellPrice ?? 0, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer(activeVariant?.sellPrice ?? 0, product.currencyType || shopCurrency)}
               </span>
               {activeVariant?.oldSellPrice > 0 && activeVariant.oldSellPrice > activeVariant.sellPrice && (
                 <>
-                  <span className="text-lg text-ecommerce-text-muted line-through">{CurrencyViewer(activeVariant.oldSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}</span>
+                  <span className="text-lg text-ecommerce-text-muted line-through">{CurrencyViewer(activeVariant.oldSellPrice, product.currencyType || shopCurrency)}</span>
                   <Badge className="bg-ecommerce-emerald/10 text-ecommerce-emerald border-0 text-xs font-semibold">
-                    {t('homepage.cart.savings')} {CurrencyViewer(activeVariant.oldSellPrice - activeVariant.sellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                    {t('homepage.cart.savings')} {CurrencyViewer(activeVariant.oldSellPrice - activeVariant.sellPrice, product.currencyType || shopCurrency)}
                   </Badge>
                 </>
               )}
@@ -318,7 +321,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
             <span className="text-sm text-ecommerce-text-muted">
               {t('homepage.cart.total')}:{' '}
               <span className="font-bold text-ecommerce-text-primary">
-                {CurrencyViewer((activeVariant?.sellPrice ?? 0) * quantity, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer((activeVariant?.sellPrice ?? 0) * quantity, product.currencyType || shopCurrency)}
               </span>
             </span>
           </div>
@@ -424,7 +427,7 @@ function QuickViewContent({ product: initialProduct, onClose }: Readonly<{ produ
                 {product.name}
               </span>
               <span className="shrink-0 font-bold text-ecommerce-text-primary">
-                {CurrencyViewer((activeVariant?.sellPrice ?? 0) * quantity, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer((activeVariant?.sellPrice ?? 0) * quantity, product.currencyType || shopCurrency)}
               </span>
             </div>
             <div className="flex gap-2">

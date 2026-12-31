@@ -1,7 +1,7 @@
 
 // ==============================|| ROUTE ITEMS ||============================== //
 
-import { CMS_ARTICLE_MANAGEMENT, CMS_LINK_MANAGEMENT, CMS_MENU_MANAGEMENT, CMS_PAGE_MANAGEMENT, CMS_SETTINGS_MANAGEMENT, CMS_SLIDESHOW_MANAGEMENT, CMS_TOPIC_MANAGEMENT } from "../../_lib/Permissions";
+import { CMS_ARTICLE_MANAGEMENT, CMS_LINK_MANAGEMENT, CMS_MENU_MANAGEMENT, CMS_PAGE_MANAGEMENT, CMS_SLIDESHOW_MANAGEMENT, CMS_TOPIC_MANAGEMENT } from "../../_lib/Permissions";
 
 const cmsRoutes = [
   {
@@ -28,9 +28,5 @@ const cmsRoutes = [
     path: '/dashboard/link/list',
     permission: CMS_LINK_MANAGEMENT
   },
-  {
-    path: '/dashboard/site-setting',
-    permission: CMS_SETTINGS_MANAGEMENT
-  }
 ];
 export default cmsRoutes

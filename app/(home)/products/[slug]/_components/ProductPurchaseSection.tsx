@@ -1,11 +1,11 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useState, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { Separator } from '../../../_components/ui/separator';
 import { Badge } from '../../../_components/ui/badge';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import AttributeType from '@root/app/types/enums/AttributeType';
 import VariantSelector from './VariantSelector';
 import QuantitySelector from './QuantitySelector';
@@ -20,6 +20,7 @@ interface ProductPurchaseSectionProps {
 }
 
 export default function ProductPurchaseSection({ product }: Readonly<ProductPurchaseSectionProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   // Prices and quantity totals share the product currency, including when the selected SKU changes.
   const { cheapestVariant: defaultCheapest, minSellPrice, maxSellPrice } = getProductPricing(product.variants ?? []);
@@ -69,9 +70,11 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
     setQuantity(current => Math.min(current, Math.max(1, getAvailableStock(matched?.productInventory))));
   }, [product.variants, defaultCheapest]);
 
+  const wrongUnit = !!shopCurrency && !!product.currencyType && product.currencyType !== shopCurrency;
   const isOutOfStock = !activeVariant || stock <= 0;
   return (
     <>
+      {wrongUnit && <p role="status" className="text-sm text-ecommerce-amber">{t('pages.currencyReview.oldPrice')}</p>}
       {/* Price */}
       {product.callForPrice ? (
         <div className="flex items-center gap-2">
@@ -83,11 +86,11 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-bold text-ecommerce-text-primary">
-              {CurrencyViewer(activeVariant.sellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(activeVariant.sellPrice, product.currencyType || shopCurrency)}
             </span>
             {activeVariant.oldSellPrice && activeVariant.oldSellPrice > activeVariant.sellPrice && (
               <span className="text-lg text-ecommerce-text-muted line-through">
-                {CurrencyViewer(activeVariant.oldSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer(activeVariant.oldSellPrice, product.currencyType || shopCurrency)}
               </span>
             )}
             {discount > 0 && (
@@ -98,7 +101,7 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
           </div>
           {savings > 0 && (
             <p className="text-sm font-medium text-ecommerce-emerald">
-              {t('homepage.productDetail.youSave', { amount: CurrencyViewer(savings, product.currencyType || CONFIG.DEFAULT_CURRENCY) })}
+              {t('homepage.productDetail.youSave', { amount: CurrencyViewer(savings, product.currencyType || shopCurrency) })}
             </p>
           )}
         </div>
@@ -106,11 +109,11 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
         <div className="space-y-1">
           <div className="flex items-baseline gap-3">
             <span className="text-3xl font-bold text-ecommerce-text-primary">
-              {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+              {CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)}
             </span>
             {maxSellPrice > minSellPrice && (
               <span className="text-lg text-ecommerce-text-muted">
-                - {CurrencyViewer(maxSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                - {CurrencyViewer(maxSellPrice, product.currencyType || shopCurrency)}
               </span>
             )}
           </div>
@@ -228,7 +231,7 @@ export default function ProductPurchaseSection({ product }: Readonly<ProductPurc
         selectedVariant={activeVariant}
         quantity={quantity}
         isOutOfStock={isOutOfStock}
-        isVariantUnavailable={!isMatchValid}
+        isVariantUnavailable={!isMatchValid || wrongUnit}
       />
     </>
   );

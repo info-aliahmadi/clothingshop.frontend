@@ -419,7 +419,7 @@ function CheckoutPageInner() {
   const savings = totalSavings();
   const tax = 0;
   const payShippingNow = collectShippingNow(gateway.shippingPaymentMode, checkoutPersist.payShippingNow);
-  const giftWrap = checkoutPersist.giftWrap;
+  const giftWrap = gateway.giftWrapEnabled && checkoutPersist.giftWrap;
 
   const discountAmount = useMemo(() => {
     if (!discountModel || !items || items.length === 0) return 0;
@@ -874,6 +874,7 @@ function CheckoutPageInner() {
       const order: CreateOrderRequest = {
         addressId: shipping.addressId || null,
         shippingMethodId: gateway.shippingMethodId,
+        shippingRevision: gateway.shippingRevision,
         payShippingNow: payShippingNow,
         paymentMethodId: gateway.method,
         paymentProviderId: gateway.provider,
@@ -882,6 +883,7 @@ function CheckoutPageInner() {
         finalPrice: syncedTotal,
         storeCreditAmount: creditForOrder,
         giftWrap,
+        expectedGiftWrapAmount: giftWrap ? gateway.giftWrapAmount : undefined,
         recipientName: shipping.fullName?.trim() || null,
         recipientEmail: shipping.email?.trim() || null,
         recipientPhone: shipping.phone?.trim() || null,

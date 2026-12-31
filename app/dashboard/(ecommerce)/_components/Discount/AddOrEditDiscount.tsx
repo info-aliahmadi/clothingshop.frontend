@@ -1,3 +1,4 @@
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useEffect, useState } from 'react';
 
 // material-ui
@@ -28,10 +29,10 @@ import SelectCategory from '@dashboard/(ecommerce)/_components/Category/SelectCa
 import SelectManufacturer from '@dashboard/(ecommerce)/_components/Manufacturer/SelectManufacturer';
 import { DiscountLimitationType } from '@root/app/types/enums/DiscountLimitationType';
 import CurrencyInput from '@root/app/dashboard/_components/Currency/CurrencyInput';
-import CONFIG from '@root/config';
 import DateTimeInput from '@root/app/dashboard/_components/DateTime/DateTimeInput';
 
 const AddOrEditDiscount = ({ discountId, isNew, open, setOpen, refetch }: { discountId: number, isNew: boolean, open: boolean, setOpen: (open: boolean) => void, refetch: () => void }) => {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('');
   const [validation, fieldsName, buttonName] = ['validation.discount.', 'fields.discount.', 'buttons.discount.'];
   const dialogName = t('pages.discount');
@@ -301,7 +302,7 @@ const AddOrEditDiscount = ({ discountId, isNew, open, setOpen, refetch }: { disc
                           value={values?.orderTotal || 0}
                           // label={t(fieldsName + 'orderTotal')}
                           fullWidth
-                          currencyType={CONFIG.DEFAULT_CURRENCY}
+                          currencyType={shopCurrency}
                           onBlur={handleBlur}
                           onChange={(value: number) => setFieldValue('orderTotal', value)}
                           error={Boolean(touched.orderTotal && errors.orderTotal)}
@@ -414,7 +415,7 @@ const AddOrEditDiscount = ({ discountId, isNew, open, setOpen, refetch }: { disc
                           <Stack spacing={1}>
                             <InputLabel htmlFor="discountAmount">{t(fieldsName + 'discountAmount')}</InputLabel>
                             <CurrencyInput
-                              currencyType={CONFIG.DEFAULT_CURRENCY}
+                              currencyType={shopCurrency}
                               id="discountAmount"
                               value={values?.discountAmount || ''}
                               name="discountAmount"
@@ -437,7 +438,7 @@ const AddOrEditDiscount = ({ discountId, isNew, open, setOpen, refetch }: { disc
                         <Stack spacing={1}>
                           <InputLabel htmlFor="maximumDiscountAmount">{t(fieldsName + 'maximumDiscountAmount')}</InputLabel>
                           <CurrencyInput
-                            currencyType={CONFIG.DEFAULT_CURRENCY}
+                            currencyType={shopCurrency}
                             id="maximumDiscountAmount"
                             value={values?.maximumDiscountAmount || ''}
                             name="maximumDiscountAmount"

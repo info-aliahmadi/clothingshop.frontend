@@ -1,4 +1,3 @@
-import CurrencyTypes from "./app/types/enums/CurrencyTypes";
 import LanguageType from "./app/types/enums/LanguageType";
 import MeasureType from "./app/types/enums/MeasureType";
 import ThemeType from "./app/types/enums/ThemeType";
@@ -59,7 +58,6 @@ const CONFIG = {
   LANGUAGE_STORAGE_NAME: 'locale',
   DEFAULT_LANGUAGE: LanguageType.Persian,
   // Legacy display fallback. Available methods and checkout currency come from the Order API.
-  DEFAULT_CURRENCY: CurrencyTypes.Toman,
   DEFAULT_MEASURETYPE: MeasureType.Number,
   DEFAULT_PHONECOUNTRY: '+98',
   DATE_STYLE: "short", // "full" | "long" | "medium" | "short",
@@ -92,12 +90,6 @@ const CONFIG = {
     base: 1,
     lg: 2,
   } as const,
-  /**
-   * Gift wrap (Toman) — must match Hydra.Kernel.DefaultSetting.
-   * Charge is off for now (free); set GIFT_WRAP_CHARGE_ENABLED true later to apply amount.
-   */
-  GIFT_WRAP_AMOUNT: 10_000,
-  GIFT_WRAP_CHARGE_ENABLED: true,
   /** sessionStorage key set before Zarinpal redirect for gift-card purchases */
   PENDING_PAYMENT_KIND_KEY: 'clothingshopPendingPaymentKind',
   CONTACT_PHONE_NUMBER: '09009092257',

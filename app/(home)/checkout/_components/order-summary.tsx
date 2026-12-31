@@ -243,7 +243,7 @@ export function OrderSummary({
               </span>
             </div>
           )}
-          {onGiftWrapChange && (
+          {gateway.giftWrapEnabled && onGiftWrapChange && (
             <div className="rounded-lg border border-ecommerce-border bg-ecommerce-surface-hover/50 p-3">
               <label className="flex items-start gap-2 cursor-pointer">
                 <input

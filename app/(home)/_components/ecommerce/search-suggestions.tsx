@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useState, useEffect, useRef, useCallback} from 'react';
 import {useRouter} from 'next/navigation';
 import {Search, Clock, TrendingUp, ArrowRight, AlertCircle, Loader2} from 'lucide-react';
@@ -22,6 +23,7 @@ interface SearchResult {
   slug?: string;
   name: string;
   price: number;
+  currencyType: number;
   image: string;
   category: {name: string; slug?: string; color?: string};
   rating: number;
@@ -58,6 +60,7 @@ export function SearchSuggestions({
   onSearchSubmit,
   onProductSelect,
 }: SearchSuggestionsProps) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const router = useRouter();
   const storeQuery = useUIStore((s) => s.searchQuery);
@@ -201,6 +204,7 @@ export function SearchSuggestions({
                 slug: product.slug,
                 name: product.name,
                 price,
+                currencyType: product.currencyType,
                 image,
                 category,
                 rating,
@@ -412,7 +416,7 @@ export function SearchSuggestions({
                   </p>
                   <p className="text-[11px] text-ecommerce-text-muted">
                     {item.category.name} ·{' '}
-                    {CurrencyViewer(item.price, CONFIG.DEFAULT_CURRENCY)}
+                    {CurrencyViewer(item.price, item.currencyType || shopCurrency)}
                   </p>
                 </div>
               </button>

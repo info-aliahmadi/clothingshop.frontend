@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {shippingFee} from '@(home)/checkout/shipping';
 import {useShipping} from '@(home)/checkout/use-shipping';
 
@@ -18,7 +19,6 @@ import { useSession } from 'next-auth/react';
 import { GetImage, productPath } from '../../_lib/utils';
 import {INPUT_LIMITS} from '../../_lib/input-limits';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import { getCheapestVariant } from '../../_types/Product/ProductDisplayModel';
 import { Badge } from '../ui/badge';
 import { useRouter } from 'next/navigation';
@@ -30,6 +30,7 @@ import DiscountDisplayModel from '../../_types/Order/DiscountDisplayModel';
 
 
 function YouMightAlsoLike() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const { items } = useCartStore();
   const { items: recentItems } = useRecentStore();
   const addToCart = useAddToCart();
@@ -74,7 +75,7 @@ function YouMightAlsoLike() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-ecommerce-text-primary line-clamp-1">{item.name}</p>
-              <p className="text-xs font-bold text-ecommerce-text-primary mt-0.5">{CurrencyViewer(cheapestVariant.sellPrice, cheapestVariant.currencyType || CONFIG.DEFAULT_CURRENCY) ?? '0.00'}</p>
+              <p className="text-xs font-bold text-ecommerce-text-primary mt-0.5">{CurrencyViewer(cheapestVariant.sellPrice, cheapestVariant.currencyType || shopCurrency) ?? '0.00'}</p>
             </div>
             <div className="w-8 h-8 rounded-lg bg-ecommerce-red/10 text-ecommerce-red flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
               <ShoppingCart size={12} />
@@ -87,6 +88,7 @@ function YouMightAlsoLike() {
 }
 
 export function CartDrawer() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const shipping = useShipping();
   const { items, isCartOpen, setCartOpen, totalItems, totalPrice, totalSavings } = useCartStore();
   const checkoutPersist = useCheckoutPersistStore();
@@ -98,9 +100,10 @@ export function CartDrawer() {
   const total = totalItems();
   const price = totalPrice();
   // Older persisted carts may lack currency. Checkout checks every item against the active gateway.
-  const currency = items[0]?.variant.currencyType || CONFIG.DEFAULT_CURRENCY;
+  const currency = items[0]?.variant.currencyType || shopCurrency;
   // Hide estimates when the cart and published rate use different currencies.
-  const showShippingEstimate = shipping.rate?.currency === currency;
+  const mixed = items.some(item=>(item.variant.currencyType || shopCurrency)!==currency);
+  const showShippingEstimate = !mixed && shipping.rate?.currency === currency;
   const savings = totalSavings();
 
   const [showPromoInput, setShowPromoInput] = useState(false);
@@ -343,7 +346,8 @@ export function CartDrawer() {
 
             </ScrollArea>
 
-            {/* Static Bottom - Pricing & Checkout */}
+            {/* Never sum amounts from different units or offer checkout for a mixed cart. */}
+            {mixed ? <p role="alert" className="p-5">{t('pages.currencyReview.mixed')}</p> : <>
             <div className="shrink-0 border-t border-ecommerce-border bg-white dark:bg-ecommerce-surface px-6 pt-4 pb-0 space-y-3">
               {/* Promo code */}
               <div>
@@ -440,6 +444,7 @@ export function CartDrawer() {
               </p>
             </div>
             <CheckoutSheet />
+            </>}
           </>
         )}
       </SheetContent>

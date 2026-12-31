@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useEffect, useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {
@@ -14,7 +15,6 @@ import {
 import Dialog from '@dashboard/_components/ResponsiveDialog';
 import CurrencyInput from '@dashboard/_components/Currency/CurrencyInput';
 import OrderReturnRequestModel from '../../_types/Order/OrderReturnRequestModel';
-import CONFIG from '@root/config';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
 
 export type OrderReturnReviewMode = 'approve' | 'reject';
@@ -39,6 +39,7 @@ export default function OrderReturnReviewDialog({
   onClose,
   onConfirm,
 }: Readonly<OrderReturnReviewDialogProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('');
   const fieldsName = 'fields.orderReturn.';
   const [amount, setAmount] = useState(0);
@@ -78,7 +79,7 @@ export default function OrderReturnReviewDialog({
             {t(fieldsName + 'reviewHint', {
               id: row.id,
               orderId: row.orderId,
-              amount: CurrencyViewer(row.requestedAmount, CONFIG.DEFAULT_CURRENCY),
+              amount: CurrencyViewer(row.requestedAmount, row.currencyType || shopCurrency),
             })}
           </Typography>
 
@@ -89,10 +90,10 @@ export default function OrderReturnReviewDialog({
               value={amount}
               onChange={setAmount}
               helperText={t(fieldsName + 'approvedAmountHint', {
-                max: CurrencyViewer(row.requestedAmount ?? 0, CONFIG.DEFAULT_CURRENCY),
+                max: CurrencyViewer(row.requestedAmount ?? 0, row.currencyType || shopCurrency),
               })}
               error={!amountValid}
-              currencyType={CONFIG.DEFAULT_CURRENCY}
+              currencyType={row.currencyType || shopCurrency}
             />
           )}
 

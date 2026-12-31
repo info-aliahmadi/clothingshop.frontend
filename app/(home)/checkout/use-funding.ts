@@ -1,7 +1,7 @@
 import PaymentProvider from '@root/app/types/enums/PaymentProvider';
 import {useTranslations} from 'next-intl';
 import {checkoutProvider} from './providers';
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import Fetch from '@root/utils/Fetch';
 import type Result from '@root/app/types/Result';
@@ -18,7 +18,7 @@ export function useFunding(token?: string, kind: 'topUp' | 'giftCard' = 'topUp')
   const paymentInfo = !token || loading ? null : providerLabel ?? t('gatewayUnavailable');
   // Guest previews never supply the provider for an authenticated purchase.
   const guest = useQuery({
-    queryKey: ['wallet-preview'], enabled: !token,
+    queryKey: ['wallet-preview'], enabled: !token, refetchOnWindowFocus:'always',
     queryFn: async () => {
       const result = await Fetch.Get<Result<Pick<CheckoutGateway, 'currency' | 'wallet'>>>(
         CONFIG.API_BASEPATH + '/Order/Wallet', {cache: 'no-store'});
@@ -31,6 +31,11 @@ export function useFunding(token?: string, kind: 'topUp' | 'giftCard' = 'topUp')
   const expiry = wallet.expirationMonths ? t('validMonths', {months: wallet.expirationMonths}) : t('neverExpires');
   const [selected, select] = useState<number | null>(null);
   const [customAmount, setCustomAmount] = useState<number | null>(null);
+  // A preset or typed amount belongs to the currency in which it was chosen.
+  useEffect(()=>{
+    select(null);
+    setCustomAmount(null);
+  },[currency,kind]);
   const amount = selected ?? presets[1] ?? presets[0] ?? minimum;
   const faceValue = customAmount ?? amount;
   const amountValid = enabled && (!token || gateway.provider != null) && Number(faceValue.toFixed(precision)) === faceValue && faceValue >= minimum && faceValue <= maximum;

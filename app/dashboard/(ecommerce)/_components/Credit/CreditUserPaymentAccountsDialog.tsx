@@ -260,7 +260,7 @@ export default function CreditUserPaymentAccountsDialog({
                                 t(fieldsName + 'noCardOnFile')}
                             </Typography>
                             <Typography variant="body2">
-                              {p.amount.toCurrency(CONFIG.DEFAULT_CURRENCY)}
+                              {p.amount.toCurrency(p.currencyType)}
                             </Typography>
                           </Stack>
                         </Stack>
@@ -361,7 +361,7 @@ export default function CreditUserPaymentAccountsDialog({
                               {w.ibanOrCard}
                             </Typography>
                             <Typography variant="body2">
-                              {w.amount.toCurrency(CONFIG.DEFAULT_CURRENCY)}
+                              {w.amount.toCurrency(w.currencyType)}
                             </Typography>
                           </Stack>
                         </Stack>

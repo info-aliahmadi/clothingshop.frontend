@@ -1,4 +1,5 @@
 'use client';
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
@@ -69,6 +70,7 @@ function a11yProps(index: any) {
 }
 
 export default function AddOrEditProduct({ params }: Readonly<{ params: Promise<{ operation: 'edit' | 'add'; id: number }> }>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations("");
   const [tab, setTab] = useState(0);
 
@@ -97,7 +99,7 @@ export default function AddOrEditProduct({ params }: Readonly<{ params: Promise<
     notifyAdminForQuantityBelow: true,
     orderMinimumQuantity: 0,
     orderMaximumQuantity: 0,
-    currencyType: CONFIG.DEFAULT_CURRENCY,
+    currencyType: shopCurrency,
     measureType: CONFIG.DEFAULT_MEASURETYPE,
     availableStartDateTimeUtc: datetimeNow,
     availableEndDateTimeUtc: undefined,
@@ -148,6 +150,11 @@ export default function AddOrEditProduct({ params }: Readonly<{ params: Promise<
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [product, setProduct] = useState<ProductModel>(initProduct);
+  // A new draft may mount before the public shop request has finished.
+  useEffect(()=>{
+    if (operation==='add' && shopCurrency)
+      setProduct(previous=>previous.currencyType ? previous : {...previous,currencyType:shopCurrency});
+  },[operation,shopCurrency]);
   const [savedImageIds, setSavedImageIds] = useState<{ previewId: number | null; galleryIds: number[] }>({
     previewId: null,
     galleryIds: [],

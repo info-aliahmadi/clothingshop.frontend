@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -75,6 +76,7 @@ const VALID_TABS: TabId[] = ['dashboard', 'orders', 'wishlist', 'addresses', 'me
 
 // ─── Profile Page Component ───────────────────────────────────────
 export default function ProfilePage() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -135,6 +137,7 @@ export default function ProfilePage() {
   const addToCart = useAddToCart();
   const removeFromWishlist = useRemoveFromWishlist();
 
+  const [walletUnit,setWalletUnit] = useState<number>();
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [walletReserved, setWalletReserved] = useState(0);
   const [activeGiftCardCount, setActiveGiftCardCount] = useState(0);
@@ -155,6 +158,7 @@ export default function ProfilePage() {
     ]).then(([balanceRes, giftRes]) => {
       if (cancelled) return;
       if (balanceRes.succeeded && balanceRes.data) {
+        setWalletUnit(balanceRes.data.currencyType);
         setWalletBalance(balanceRes.data.availableBalance ?? 0);
         setWalletReserved(balanceRes.data.reservedBalance ?? 0);
       } else {
@@ -176,7 +180,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.accessToken, activeTab]);
+  }, [session?.user?.accessToken, activeTab, shopCurrency]);
 
   const fetchAddresses = async () => {
     if (!session?.user?.accessToken) return;
@@ -400,7 +404,7 @@ export default function ProfilePage() {
       label: t('homepage.profile.statsTotalSpent'),
       value: statisticsLoading
         ? '…'
-        : CurrencyViewer(statistics?.ordersTotalAmount ?? 0, CONFIG.DEFAULT_CURRENCY),
+        : CurrencyViewer(statistics?.ordersTotalAmount ?? 0, shopCurrency),
       color: 'text-ecommerce-emerald',
       bg: 'bg-ecommerce-emerald/10',
     },
@@ -508,7 +512,7 @@ export default function ProfilePage() {
                             {t('homepage.profile.walletBalanceLabel')}
                           </span>
                           <span className="text-lg font-bold text-ecommerce-text-primary tabular-nums group-hover:text-ecommerce-red transition-colors">
-                            {CurrencyViewer(walletBalance, CONFIG.DEFAULT_CURRENCY)}
+                            {CurrencyViewer(walletBalance, walletUnit ?? shopCurrency)}
                           </span>
                         </div>
                         {walletReserved > 0 && (
@@ -516,7 +520,7 @@ export default function ProfilePage() {
                             {t('homepage.profile.walletReservedLabel', {
                               amount: CurrencyViewer(
                                 walletReserved,
-                                CONFIG.DEFAULT_CURRENCY,
+                                walletUnit ?? shopCurrency,
                               ),
                             })}
                           </p>

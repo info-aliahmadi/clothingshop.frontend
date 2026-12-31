@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { triggerFlyToCart } from '../_components/ecommerce/fly-to-cart';
@@ -8,9 +9,9 @@ import { toast } from 'sonner';
 import CartItem from '../_types/Order/CartItem';
 import { useAddToCart } from './use-cart-queries';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 export function useFlyToCart() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('homepage.cart');
   const addToCart = useAddToCart();
   const { addItem: addItemStore } = useCartStore();
@@ -20,14 +21,14 @@ export function useFlyToCart() {
   const showAddedToast = useCallback(
     (cartItem: CartItem) => {
       toast.success(t('itemAdded', { name: cartItem.name }), {
-        description: `${CurrencyViewer(cartItem.variant.sellPrice, cartItem.variant.currencyType || CONFIG.DEFAULT_CURRENCY)}`,
+        description: `${CurrencyViewer(cartItem.variant.sellPrice, cartItem.variant.currencyType || shopCurrency)}`,
         action: {
           label: t('viewCart'),
           onClick: () => useCartStore.getState().setCartOpen(true),
         },
       });
     },
-    [t],
+    [t,shopCurrency],
   );
 
   const handleAddToCartWithAnimation = useCallback(

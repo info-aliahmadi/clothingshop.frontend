@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('pages');
   return {
-    title: t("settings") + " | " + CONFIG.APP_HEADER
+    title: t('settingsCenter.title') + " | " + CONFIG.APP_HEADER
   };
 }
 export default function Layout({

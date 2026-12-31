@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useCallback, useEffect, useState} from 'react';
 import {useParams, useRouter} from 'next/navigation';
 import {
@@ -101,6 +102,7 @@ function TransactionLinks({
 }
 
 export default function CreditUserWalletPage() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('');
   const theme = useTheme();
   const isCompact = useMediaQuery(
@@ -196,12 +198,12 @@ export default function CreditUserWalletPage() {
               <Divider />
               <DetailRow label={t(fieldsName + 'availableBalance')}>
                 <Typography variant="h5">
-                  {account.availableBalance.toCurrency(CONFIG.DEFAULT_CURRENCY)}
+                  {account.availableBalance.toCurrency(account.currencyType || shopCurrency)}
                 </Typography>
               </DetailRow>
               <Divider />
               <DetailRow label={t(fieldsName + 'reservedBalance')}>
-                {account.reservedBalance.toCurrency(CONFIG.DEFAULT_CURRENCY)}
+                {account.reservedBalance.toCurrency(account.currencyType || shopCurrency)}
               </DetailRow>
               <Divider />
               <DetailRow label={t(fieldsName + 'updatedOnUtc')}>
@@ -248,7 +250,7 @@ export default function CreditUserWalletPage() {
                               spacing={1}>
                               <StoreCreditTransactionTypeView type={tx.transactionType} />
                               <Typography variant="subtitle2" sx={{flexShrink: 0}}>
-                                {tx.amount.toCurrency(CONFIG.DEFAULT_CURRENCY)}
+                                {tx.amount.toCurrency(account.currencyType || shopCurrency)}
                               </Typography>
                             </Stack>
                             <Typography variant="caption" color="text.secondary">
@@ -257,7 +259,7 @@ export default function CreditUserWalletPage() {
                             <Typography variant="body2">
                               {t(fieldsName + 'availableAfter')}:{' '}
                               {tx.availableBalanceAfter.toCurrency(
-                                CONFIG.DEFAULT_CURRENCY,
+                                account.currencyType || shopCurrency,
                               )}
                             </Typography>
                             <TransactionLinks
@@ -308,11 +310,11 @@ export default function CreditUserWalletPage() {
                                 />
                               </TableCell>
                               <TableCell align="right">
-                                {tx.amount.toCurrency(CONFIG.DEFAULT_CURRENCY)}
+                                {tx.amount.toCurrency(account.currencyType || shopCurrency)}
                               </TableCell>
                               <TableCell align="right">
                                 {tx.availableBalanceAfter.toCurrency(
-                                  CONFIG.DEFAULT_CURRENCY,
+                                  account.currencyType || shopCurrency,
                                 )}
                               </TableCell>
                               <TableCell>

@@ -1,5 +1,6 @@
 'use client';
 
+import { centerPath, settingAt } from '@dashboard/(settings)/_config/settingsNavigation';
 import PropTypes from 'prop-types';
 import { useMemo } from 'react';
 import Link from 'next/link';
@@ -139,11 +140,11 @@ function detectOperationTitleKey(path: string): string | null {
   if (path.startsWith('/dashboard/credit/user/')) return 'pages.creditWallet';
   if (path.startsWith('/dashboard/account/profile')) return 'pages.edit-profile';
   if (path.startsWith('/dashboard/account/change-password')) return 'pages.change-password';
-  if (path === '/dashboard/settings' || path.startsWith('/dashboard/settings/')) return 'pages.settings';
-  if (path.startsWith('/dashboard/ai-settings')) return 'pages.aiSettings';
+  if (path === centerPath) return 'pages.settingsCenter.title';
+  const setting = settingAt(path);
+  if (setting) return 'pages.' + setting.title;
   if (path.startsWith('/dashboard/change-language')) return 'pages.language';
   if (path.startsWith('/dashboard/history')) return 'pages.activityHistory.title';
-  if (path.startsWith('/dashboard/database-backup')) return 'pages.databaseBackup.title';
   if (path.startsWith('/dashboard/logs')) return 'pages.consoleLogs.title';
   if (path.includes('/trash-list') || /\/trash\/?$/.test(path)) {
     // leave to menu match when possible; optional specific keys handled via match
@@ -265,12 +266,10 @@ const Breadcrumbs = ({
   // add/edit: Sales / Products / Edit Product   (Products links to list)
   const crumbs: Crumb[] = [];
 
-  if (path.startsWith('/dashboard/ai-settings')) {
-    crumbs.push({ label: safeT(t, 'pages.settings', 'Settings'), href: '/dashboard/settings' });
-    crumbs.push({ label: safeT(t, 'pages.aiSettings', 'AI & LLM Settings') });
-  } else if (path.startsWith('/dashboard/database-backup')) {
-    crumbs.push({ label: safeT(t, 'pages.settings', 'Settings'), href: '/dashboard/settings' });
-    crumbs.push({ label: safeT(t, 'pages.databaseBackup.title', 'Database Backup') });
+  const setting = settingAt(path);
+  if (setting) {
+    crumbs.push({ label: t('pages.settingsCenter.title'), href: centerPath });
+    crumbs.push({ label: t('pages.' + setting.title) });
   } else if (path.startsWith('/dashboard/history')) {
     crumbs.push({ label: safeT(t, 'pages.settings', 'Settings'), href: '/dashboard/settings' });
     crumbs.push({ label: safeT(t, 'pages.activityHistory.title', 'Activity History') });

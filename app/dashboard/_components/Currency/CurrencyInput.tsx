@@ -1,3 +1,4 @@
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import React, {useState, useCallback} from 'react';
 import {
   TextField,
@@ -6,7 +7,6 @@ import {
   Typography,
 } from '@mui/material';
 import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
-import CONFIG from '@root/config';
 import { GetCurrencySymbol } from '@root/utils/CurrencyViewer';
 
 interface CurrencyInputProps extends Omit<
@@ -25,11 +25,13 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
       value: propValue = '',
       onChange,
       error = false,
-      currencyType = CONFIG.DEFAULT_CURRENCY,
+      currencyType: suppliedCurrency,
       ...other
     },
     ref,
   ) => {
+  const {currencyType: shopCurrency} = useShopSettings();
+  const currencyType = suppliedCurrency ?? shopCurrency;
     const [internalValue, setInternalValue] = useState('');
     const [isFocused, setIsFocused] = useState(false);
 

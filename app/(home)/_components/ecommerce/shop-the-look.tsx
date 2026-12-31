@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, ShoppingCart, Plus } from 'lucide-react';
@@ -12,7 +13,6 @@ import Link from 'next/link';
 import { useUIStore } from '../../_lib/store';
 import CuratedStyleProductModel from '../../_types/Product/CuratedStyleProductModel';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 function ProductThumbnails({ products }: Readonly<{ products: ProductDisplayModel[] }>) {
   const t = useTranslations();
@@ -71,7 +71,10 @@ function LookCard({
   index: number;
   isFirst: boolean;
 }>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
+  const unit = look.products[0]?.currencyType || shopCurrency;
+  const mixed = look.products.some(p=>(p.currencyType || shopCurrency)!==unit);
   const totalPrice = look.products.reduce((sum, p) => sum + (p.variants?.[0]?.sellPrice ?? 0), 0);
 
   return (
@@ -91,9 +94,9 @@ function LookCard({
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <span className="absolute top-3 end-3 px-3 py-1 rounded-full bg-white/80 dark:bg-black/40 backdrop-blur-sm text-xs font-bold text-ecommerce-text-primary">
-          {t('homepage.shopTheLook.from')} {CurrencyViewer(totalPrice, look.products[0].currencyType ?? CONFIG.DEFAULT_CURRENCY)}
-        </span>
+        {!mixed && <span className="absolute top-3 end-3 px-3 py-1 rounded-full bg-white/80 dark:bg-black/40 backdrop-blur-sm text-xs font-bold text-ecommerce-text-primary">
+          {t('homepage.shopTheLook.from')} {CurrencyViewer(totalPrice, unit)}
+        </span>}
         <h3 className="absolute bottom-3 start-3 text-lg font-bold text-white drop-shadow-lg">
           {look.attributeName}
         </h3>

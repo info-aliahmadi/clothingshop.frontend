@@ -1,12 +1,12 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import MeasureType from '@root/app/types/enums/MeasureType';
 import MeasureTypeViewer from '@root/utils/MeasureTypeViewer';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 interface QuantitySelectorProps {
   measureType: MeasureType;
@@ -34,6 +34,7 @@ export default function QuantitySelector({
   orderMinimumQuantity = 1,
   orderMaximumQuantity = 9999,
 }: Readonly<QuantitySelectorProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const minQty = allowedQuantities ? Math.max(1, orderMinimumQuantity) : 1;
   const effectiveMax = allowedQuantities
     ? Math.min(maxQuantity, orderMaximumQuantity)
@@ -79,7 +80,7 @@ export default function QuantitySelector({
       </div>
       {/* calculate and display total */}
       <span className="text-sm text-ecommerce-text-muted">
-        {t('homepage.cart.total')}: <span className="font-bold text-ecommerce-text-primary">{CurrencyViewer(quantity * price, currency || CONFIG.DEFAULT_CURRENCY)}</span>
+        {t('homepage.cart.total')}: <span className="font-bold text-ecommerce-text-primary">{CurrencyViewer(quantity * price, currency || shopCurrency)}</span>
       </span>
     </div>
   );

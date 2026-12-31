@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { motion } from 'framer-motion';
 import { ShoppingCart, Sparkles, Percent } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -13,7 +14,6 @@ import HomePageService from '../../_services/HomePageService';
 import { useQuery } from '@tanstack/react-query';
 import { GetImage } from '../../_lib/utils';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import BundleDisplayModel from '../../_types/Product/BundleDisplayModel';
 
 
@@ -32,6 +32,7 @@ function getBundleSavings(products: ProductDisplayModel[]) {
 }
 
 export function ProductBundles() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const addToCart = useAddToCart();
   
@@ -89,6 +90,8 @@ export function ProductBundles() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {bundles?.map((bundle, idx) => {
+            const unit = bundle.products?.[0]?.currencyType || shopCurrency;
+            if (bundle.products?.some(product=>(product.currencyType || shopCurrency)!==unit)) return null;
             const { totalPrice, compareTotal, savings, percentage } = getBundleSavings(bundle.products ?? []);
             return (
               <motion.div
@@ -159,11 +162,11 @@ export function ProductBundles() {
                                   ) : (
                                     <div className="flex items-center gap-2">
                                       <span className="text-sm font-semibold text-ecommerce-red">
-                                        {CurrencyViewer(cheapestVariant.sellPrice ?? 0, bundle?.products?.[0]?.currencyType ?? CONFIG.DEFAULT_CURRENCY)}
+                                        {CurrencyViewer(cheapestVariant.sellPrice ?? 0, unit)}
                                       </span>
                                       {cheapestVariant.oldSellPrice != 0 && (
                                         <span className="text-[11px] text-ecommerce-text-muted line-through">
-                                          {CurrencyViewer(cheapestVariant.oldSellPrice, bundle?.products?.[0]?.currencyType ?? CONFIG.DEFAULT_CURRENCY)}
+                                          {CurrencyViewer(cheapestVariant.oldSellPrice, unit)}
                                         </span>
                                       )}
                                     </div>
@@ -182,16 +185,16 @@ export function ProductBundles() {
                             <p className="text-xs text-ecommerce-text-muted">{t('homepage.bundles.bundlePrice')}</p>
                             <div className="flex items-baseline gap-2">
                               <span className="text-xl font-bold text-ecommerce-text-primary">
-                                { CurrencyViewer(totalPrice, bundle?.products?.[0]?.currencyType ?? CONFIG.DEFAULT_CURRENCY) }
+                                { CurrencyViewer(totalPrice, unit) }
                               </span>
                               <span className="text-sm text-ecommerce-text-muted line-through">
-                                {CurrencyViewer(compareTotal, bundle?.products?.[0]?.currencyType ?? CONFIG.DEFAULT_CURRENCY)}
+                                {CurrencyViewer(compareTotal, unit)}
                               </span>
                             </div>
                           </div>
                           <div className="text-right">
                             <p className="text-xs text-ecommerce-emerald font-semibold">
-                              {t('homepage.bundles.youSave', { amount: CurrencyViewer(savings, bundle?.products?.[0]?.currencyType ?? CONFIG.DEFAULT_CURRENCY) })}
+                              {t('homepage.bundles.youSave', { amount: CurrencyViewer(savings, unit) })}
                             </p>
                           </div>
                         </div>

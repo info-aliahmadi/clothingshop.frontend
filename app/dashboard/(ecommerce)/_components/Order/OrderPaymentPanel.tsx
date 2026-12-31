@@ -1,4 +1,5 @@
 'use client';
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {withPaymentProvider} from '@root/app/types/enums/PaymentProvider';
 
 import {useEffect, useState} from 'react';
@@ -11,14 +12,13 @@ import PaymentStatusView from './PaymentStatusView';
 import OrderStoreCreditSummary from './OrderStoreCreditSummary';
 import PaymentStatus from '@root/app/types/enums/PaymentStatus';
 import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
-import CONFIG from '@root/config';
 
 export default function OrderPaymentPanel({
   orderId,
   active,
   finalPrice = 0,
   storeCreditAmount = 0,
-  currency = CONFIG.DEFAULT_CURRENCY,
+  currency: suppliedCurrency,
 }: Readonly<{
   orderId: number;
   active: boolean;
@@ -26,6 +26,8 @@ export default function OrderPaymentPanel({
   storeCreditAmount?: number | null;
   currency?: CurrencyTypes;
 }>) {
+  const {currencyType: shopCurrency} = useShopSettings();
+  const currency = suppliedCurrency ?? shopCurrency;
   const t = useTranslations('');
   const {data: session} = useSession();
   const jwt = session?.accessToken;

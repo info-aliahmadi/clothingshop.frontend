@@ -26,6 +26,7 @@ export interface OrderReturnItemModel {
 }
 
 export default interface OrderReturnRequestModel {
+  currencyType: number;
   id: number;
   orderId: number;
   userId: number;

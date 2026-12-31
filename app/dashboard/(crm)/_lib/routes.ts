@@ -1,4 +1,4 @@
-import { CRM_ALL_EMAIL_INBOX_MANAGMENT, CRM_ALL_EMAIL_OUTBOX_MANAGMENT, CRM_ALL_MESSAGE_MANAGMENT, CRM_SETTING_MANAGMENT, CRM_SUBSCRIBE_MANAGMENT } from "../../_lib/Permissions";
+import { CRM_ALL_EMAIL_INBOX_MANAGMENT, CRM_ALL_EMAIL_OUTBOX_MANAGMENT, CRM_ALL_MESSAGE_MANAGMENT, CRM_SUBSCRIBE_MANAGMENT } from "../../_lib/Permissions";
 
 // ==============================|| ROUTES ITEMS ||============================== //
 const crmRoutes = [
@@ -13,10 +13,6 @@ const crmRoutes = [
   {
     path: '/dashboard/message/outbox',
     permission: CRM_ALL_MESSAGE_MANAGMENT
-  },
-  {
-    path: '/dashboard/message/settings',
-    permission: CRM_SETTING_MANAGMENT
   },
   {
     path: '/dashboard/email/inbox',

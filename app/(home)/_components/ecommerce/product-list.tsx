@@ -1,5 +1,6 @@
 'use client';
 
+import {useProductCurrency} from '@root/app/ShopSettingsProvider';
 import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { StarRating } from '../../_components/ui/star-rating';
 import { ShoppingCart, Heart, Eye, GitCompareArrows, Check } from 'lucide-react';
@@ -15,7 +16,6 @@ import ProductDisplayModel, { getProductPricing, getInStockVariants, getVariantS
 import { GetImage, productPath } from '../../_lib/utils';
 import Link from 'next/link';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import { useState, useRef, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { getAttributeIcon, getListingAttributes } from '../../_lib/product-listing';
 
@@ -35,6 +35,7 @@ interface ProductListCardProps {
 }
 
 export default function ProductListCard({ product, index = 0 }: Readonly<ProductListCardProps>) {
+  const {shopCurrency, defaultCurrency, wrongUnit} = useProductCurrency(product.currencyType);
   const t = useTranslations();
   const { isInWishlist } = useWishlistStore();
   const { setQuickViewProduct } = useUIStore();
@@ -333,22 +334,23 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                 <div className="flex flex-col gap-2.5">
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex flex-wrap items-baseline gap-1.5">
-                    {hasMultipleVariants ? (
+                    {wrongUnit && <span className="text-xs font-medium text-ecommerce-amber">{t('pages.currencyReview.unavailable', {code: defaultCurrency})}</span>}
+                  {hasMultipleVariants ? (
                       <span className="text-sm font-bold text-ecommerce-text-primary sm:text-base">
-                        {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                        {CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)}
                         <span className="mx-0.5 text-ecommerce-text-muted">–</span>
-                        {CurrencyViewer(maxSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                        {CurrencyViewer(maxSellPrice, product.currencyType || shopCurrency)}
                       </span>
                     ) : (
                       <>
                         <span className="text-base font-bold text-ecommerce-text-primary sm:text-lg">
-                          {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                          {CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)}
                         </span>
                         {cheapestVariant &&
                           cheapestVariant.oldSellPrice > 0 &&
                           cheapestVariant.oldSellPrice > cheapestVariant.sellPrice && (
                             <span className="text-xs text-ecommerce-text-muted line-through sm:text-sm">
-                              {CurrencyViewer(cheapestVariant.oldSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                              {CurrencyViewer(cheapestVariant.oldSellPrice, product.currencyType || shopCurrency)}
                             </span>
                           )}
                       </>
@@ -357,7 +359,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                   {!hasMultipleVariants && savings > 0 && (
                     <span className="text-xs font-medium text-ecommerce-emerald">
                       {t('homepage.common.saveAmount', {
-                        amount: CurrencyViewer(savings, product.currencyType || CONFIG.DEFAULT_CURRENCY),
+                        amount: CurrencyViewer(savings, product.currencyType || shopCurrency),
                       })}
                     </span>
                   )}
@@ -373,7 +375,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                       return maxSavings > 0 ? (
                         <span className="text-xs font-medium text-ecommerce-emerald">
                           {t('homepage.common.saveFrom', {
-                            amount: CurrencyViewer(maxSavings, product.currencyType || CONFIG.DEFAULT_CURRENCY),
+                            amount: CurrencyViewer(maxSavings, product.currencyType || shopCurrency),
                           })}
                         </span>
                       ) : null;
@@ -436,7 +438,7 @@ export default function ProductListCard({ product, index = 0 }: Readonly<Product
                   <Button
                     onClick={handleAddToCart}
                     size="sm"
-                    disabled={totalStock === 0}
+                    disabled={wrongUnit || totalStock === 0}
                     aria-label={
                       justAdded ? t('homepage.common.added') : t('homepage.common.addToCart')
                     }

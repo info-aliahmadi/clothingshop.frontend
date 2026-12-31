@@ -1,5 +1,7 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
+
 import {useShipping} from '@(home)/checkout/use-shipping';
 
 import { useQuery } from '@tanstack/react-query';
@@ -54,6 +56,7 @@ function useFooterLinks() {
 export function Footer() {
   const shipping = useShipping();
   const t = useTranslations();
+  const shop = useShopSettings();
   const [email, setEmail] = useState('');
 
   const { data: footerLinks } = useFooterLinks();
@@ -316,7 +319,7 @@ export function Footer() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <p className="text-xs text-white/40 ltr-direction">
-                {t('homepage.footer.copyright')}
+                {shop?.name ? '© ' + new Date().getFullYear() + ' ' + shop.name : t('homepage.footer.copyright')}
               </p>
               <button
                 type='button'

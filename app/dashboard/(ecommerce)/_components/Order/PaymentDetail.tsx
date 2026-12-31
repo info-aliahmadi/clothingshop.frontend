@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useTranslations} from 'next-intl';
 import {useSession} from 'next-auth/react';
 import OrderService from '../../_service/OrderService';
@@ -18,13 +19,12 @@ import PaymentViewModel from '../../_types/Order/PaymentViewModel';
 import PaymentStatus from '@root/app/types/enums/PaymentStatus';
 import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
 import {CircularProgress, Typography} from '@mui/material';
-import CONFIG from '@root/config';
 
 export default function PaymentDetail({
   orderId,
   finalPrice = 0,
   storeCreditAmount = 0,
-  currency = CONFIG.DEFAULT_CURRENCY,
+  currency: suppliedCurrency,
   open,
   setOpen,
 }: {
@@ -36,6 +36,8 @@ export default function PaymentDetail({
   setOpen: (open: boolean) => void;
   refetch?: () => void;
 }) {
+  const {currencyType: shopCurrency} = useShopSettings();
+  const currency = suppliedCurrency ?? shopCurrency;
   const t = useTranslations('');
   const {data: session} = useSession();
   const jwt = session?.accessToken;

@@ -1,9 +1,9 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import React, {useCallback, useMemo, useState} from 'react';
 import {useLocale} from 'next-intl';
 import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
-import CONFIG from '@root/config';
 import {GetCurrencySymbol} from '@root/utils/CurrencyViewer';
 import {cn} from '../../_lib/utils';
 import {Input} from '../ui/input';
@@ -86,7 +86,7 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     {
       value: propValue = '',
       onChange,
-      currencyType = CONFIG.DEFAULT_CURRENCY,
+      currencyType: suppliedCurrency,
       showSymbol = true,
       error = false,
       className,
@@ -97,6 +97,8 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     },
     ref,
   ) => {
+  const {currencyType: shopCurrency} = useShopSettings();
+  const currencyType = suppliedCurrency ?? shopCurrency;
     const appLocale = useLocale();
     const numberLocale = useMemo(
       () => intlLocaleFor(appLocale),

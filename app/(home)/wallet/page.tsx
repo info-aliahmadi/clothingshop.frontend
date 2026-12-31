@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {redirectToFunding, useFunding} from '@(home)/checkout/use-funding';
 
 import {Suspense, useCallback, useEffect, useState} from 'react';
@@ -30,7 +31,6 @@ import {Card, CardContent, CardHeader, CardTitle} from '@(home)/_components/ui/c
 import CurrencyInput from '@(home)/_components/shared/CurrencyInput';
 import MyOrderService from '@(home)/_services/MyOrderService';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 export default function WalletPage() {
   return (
@@ -46,6 +46,7 @@ export default function WalletPage() {
 }
 
 function WalletPageInner() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations('homepage.walletPage');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -80,14 +81,14 @@ function WalletPageInner() {
     if (result === 'success') {
       setPaymentFailed(false);
       setTopUpSuccess({
-        currencyType: Number(searchParams.get('currency') || CONFIG.DEFAULT_CURRENCY),
+        currencyType: Number(searchParams.get('currency') || shopCurrency),
         amount: Number(searchParams.get('amount') || 0),
         balance: Number(searchParams.get('balance') || 0),
         tracking: searchParams.get('tracking'),
         topUpId: Number(searchParams.get('topUpId') || 0) || undefined,
       });
     }
-  }, [searchParams]);
+  }, [searchParams,shopCurrency]);
 
   const requireLogin = useCallback(
     (callbackUrl: string) => {

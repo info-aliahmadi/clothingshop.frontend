@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -12,7 +13,6 @@ import { cn, GetImage, productPath } from '@(home)/_lib/utils';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
 import { useFlyToCart } from '@(home)/_hooks/use-fly-to-cart';
 import CartItem from '@(home)/_types/Order/CartItem';
-import CONFIG from '@root/config';
 interface AgeGuideProductCardProps {
   product: ProductDisplayModel;
   index?: number;
@@ -23,6 +23,7 @@ export function AgeGuideProductCard({
   product,
   index = 0,
 }: Readonly<AgeGuideProductCardProps>) {
+  const {currencyType: shopCurrency} = useShopSettings();
   const {byKey, keyFor} = useAttributeTypes();
   const t = useTranslations('homepage.ageGuide');
   const tCommon = useTranslations('homepage.common');
@@ -126,7 +127,7 @@ export function AgeGuideProductCard({
             </h3>
             {minSellPrice != null && (
               <p className="mt-1 text-sm font-bold text-ecommerce-text-primary">
-                {CurrencyViewer(minSellPrice, CONFIG.DEFAULT_CURRENCY)}
+                {CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)}
               </p>
             )}
           </div>

@@ -1,12 +1,12 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart3, Eye, Heart, ShoppingCart, ChevronUp } from 'lucide-react';
 import { useCartStore, useWishlistStore, useRecentStore } from '../../_lib/store';
 import { useTranslations } from 'next-intl';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 const emptySubscribe = () => () => { };
 function useHasMounted() {
@@ -50,10 +50,14 @@ function AnimatedNumber({ value, duration = 600 }: Readonly<{ value: number; dur
 }
 
 export function ProductQuickStats() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const [expanded, setExpanded] = useState(false);
   const hasMounted = useHasMounted();
 
+  const cartItems = useCartStore(s=>s.items);
+  const cartCurrency = cartItems[0]?.variant.currencyType || shopCurrency;
+  const mixed = cartItems.some(item=>(item.variant.currencyType || shopCurrency)!==cartCurrency);
   const totalCartPrice = useCartStore((s) => s.totalPrice());
   const totalCartItems = useCartStore((s) => s.totalItems());
 
@@ -129,7 +133,7 @@ export function ProductQuickStats() {
                   <div className="flex-1 min-w-0">
                     <p className="text-[11px] text-ecommerce-text-muted">{t('homepage.quickStats.inCart')}</p>
                     <p className="text-sm font-bold text-ecommerce-text-primary tabular-nums">
-                      {CurrencyViewer(totalCartPrice, CONFIG.DEFAULT_CURRENCY)}
+                      {mixed ? t('pages.currencyReview.mixed') : CurrencyViewer(totalCartPrice, cartCurrency)}
                     </p>
                   </div>
                 </div>

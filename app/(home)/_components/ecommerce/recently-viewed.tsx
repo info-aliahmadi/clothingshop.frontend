@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { Eye, X, ShoppingCart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useUIStore, useRecentStore } from '../../_lib/store';
 import { useAddToCart } from '../../_hooks/use-cart-queries';
@@ -10,9 +11,9 @@ import { useTranslations } from 'next-intl';
 import ProductDisplayModel, { getProductPricing, getInStockVariants } from '../../_types/Product/ProductDisplayModel';
 import { GetImage } from '../../_lib/utils';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 export function RecentlyViewed() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
   const { items } = useRecentStore();
   const { setQuickViewProduct } = useUIStore();
@@ -143,7 +144,7 @@ export function RecentlyViewed() {
                               <span className="text-sm font-bold text-ecommerce-text-muted mt-2">{t('homepage.common.outOfStock')}</span>
                             ) : (
                               <span className="text-sm font-bold text-ecommerce-text-primary mt-2">
-                                {hasMultipleVariants ? `${CurrencyViewer(minSellPrice, item.currencyType ?? CONFIG.DEFAULT_CURRENCY)} - ${CurrencyViewer(maxSellPrice, item.currencyType ?? CONFIG.DEFAULT_CURRENCY)}` : CurrencyViewer(minSellPrice, item.currencyType ?? CONFIG.DEFAULT_CURRENCY)}
+                                {hasMultipleVariants ? `${CurrencyViewer(minSellPrice, item.currencyType || shopCurrency)} - ${CurrencyViewer(maxSellPrice, item.currencyType || shopCurrency)}` : CurrencyViewer(minSellPrice, item.currencyType || shopCurrency)}
                               </span>
                             )}
                           </>

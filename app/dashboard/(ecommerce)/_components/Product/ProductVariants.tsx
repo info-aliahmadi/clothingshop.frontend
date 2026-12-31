@@ -1,3 +1,4 @@
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { Grid, TextField, Stack, Button, Typography, Divider, IconButton, Paper, Chip, Alert, FormHelperText } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useState, useEffect, useCallback, useMemo } from 'react';
@@ -25,7 +26,9 @@ interface ProductVariantsProps {
 type ProductVariantWithKey = ProductVariantModel & { _tempId?: string };
 
 export default function ProductVariants({ operation, values, setFieldValue, handleBlur, errors }: ProductVariantsProps) {
+  const {currencyType: shopCurrency,defaultCurrency} = useShopSettings();
   const t = useTranslations('');
+  const c = useTranslations('pages.currencyReview');
   const fieldsName = 'fields.';
   const { data: session } = useSession();
   const jwt = session?.accessToken;
@@ -180,6 +183,17 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
 
   return (
     <Grid container spacing={3}>
+      {operation==='edit' && !!shopCurrency && !!values.currencyType && values.currencyType!==shopCurrency &&
+        <Grid size={12}>
+          <Alert severity="warning" action={<Button type="button" onClick={()=>{
+            if (!window.confirm(c('repriceConfirm',{code:defaultCurrency}))) return;
+            // Do not infer exchange rates. Clear price fields in this draft only.
+            setFieldValue('repricedFrom',values.currencyType);
+            setFieldValue('currencyType',shopCurrency);
+            setFieldValue('variants',variants.map(v=>({...v,sellPrice:0,oldSellPrice:0})));
+          }}>{c('reprice',{code:defaultCurrency})}</Button>}>{c('oldPrice')}</Alert>
+        </Grid>}
+      {!!values.repricedFrom && <Grid size={12}><Alert severity="info">{c('enterPrices')}</Alert></Grid>}
       {variantsError && (
         <Grid size={12}>
           <Alert severity="error">
@@ -293,7 +307,7 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
                     label={t(fieldsName + 'product.variants.sellPrice')}
                     fullWidth
                     error={Boolean(sellPriceError)}
-                    currencyType={CONFIG.DEFAULT_CURRENCY}
+                    currencyType={values.currencyType || shopCurrency}
                     onChange={(value: number) => handleVariantFieldChange(index, 'sellPrice', value)}
                     onBlur={handleBlur}
                   />
@@ -312,7 +326,7 @@ export default function ProductVariants({ operation, values, setFieldValue, hand
                     value={variant.oldSellPrice ?? 0}
                     label={t(fieldsName + 'product.variants.oldSellPrice')}
                     fullWidth
-                    currencyType={CONFIG.DEFAULT_CURRENCY}
+                    currencyType={values.currencyType || shopCurrency}
                     onChange={(value: number) => handleVariantFieldChange(index, 'oldSellPrice', value)}
                     onBlur={handleBlur}
                   />

@@ -123,6 +123,7 @@ export default interface ProductModel {
    * The type of the currency.
    */
   currencyType: CurrencyTypes;
+  repricedFrom?: CurrencyTypes;
 
   /**
    * The type of the MeasureType.

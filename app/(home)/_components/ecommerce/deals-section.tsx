@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import { useQuery } from '@tanstack/react-query';
 import { ProductCard } from './product-card';
 import { ArrowRight, Flame, Clock, TrendingDown } from 'lucide-react';
@@ -10,7 +11,6 @@ import { useTranslations } from 'next-intl';
 import HomePageService from '../../_services/HomePageService';
 import ProductDisplayModel, { getCheapestVariant } from '../../_types/Product/ProductDisplayModel';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 
 function StockBar({ stock, maxStock = 50 }: { stock: number; maxStock?: number }) {
   const t = useTranslations();
@@ -74,6 +74,7 @@ function DealUrgencyBanner() {
 }
 
 export function DealsSection() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const t = useTranslations();
 
   const { data } = useQuery({
@@ -92,6 +93,8 @@ export function DealsSection() {
 
   if (deals.length === 0) return null;
 
+  const dealCurrency = deals[0].currencyType || shopCurrency;
+  const mixed = deals.some((p:ProductDisplayModel)=>(p.currencyType || shopCurrency)!==dealCurrency);
   const totalSavings = deals.reduce((sum: number, p: ProductDisplayModel) => {
     const v = getCheapestVariant(p.variants);
     return v ? sum + (v.oldSellPrice - v.sellPrice) : sum;
@@ -144,7 +147,7 @@ export function DealsSection() {
             </div>
             <div>
               <p className="text-xs text-ecommerce-text-muted">{t('homepage.deals.totalSavings')}</p>
-              <p className="text-sm font-bold text-ecommerce-emerald">{ CurrencyViewer(totalSavings, CONFIG.DEFAULT_CURRENCY)}</p>
+              <p className="text-sm font-bold text-ecommerce-emerald">{ mixed ? '—' : CurrencyViewer(totalSavings, dealCurrency)}</p>
             </div>
           </div>
           <div className="hidden sm:flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-ecommerce-surface border border-ecommerce-border">

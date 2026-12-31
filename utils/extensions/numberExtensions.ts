@@ -2,7 +2,7 @@ import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
 
 declare global {
   interface Number {
-    toCurrency(currencyType?: CurrencyTypes | undefined): string | React.ReactNode;
+    toCurrency(currencyType?: CurrencyTypes | undefined): string;
     toFormattedCurrency(currencyType?: CurrencyTypes | undefined): number;
   }
 }
@@ -35,7 +35,7 @@ Number.prototype.toCurrency = function (currencyType?: CurrencyTypes | undefined
     }
   };
   const { code, symbol } = getCurrencySettings(
-    currencyType ?? CurrencyTypes.Dinar,
+    currencyType ?? CurrencyTypes.None,
   );
 
   const value = Number(this).toFormattedCurrency(currencyType);

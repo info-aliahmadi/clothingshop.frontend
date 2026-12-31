@@ -1,5 +1,6 @@
 'use client';
 
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { useMemo } from 'react';
 import Link from 'next/link';
@@ -14,7 +15,6 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import type CompareItem from '../../_types/Product/CompareItem';
 import AttributeType, {
 
@@ -142,6 +142,7 @@ function ProductHeader({
 }
 
 export function CompareDrawer() {
+  const {currencyType: shopCurrency} = useShopSettings();
   const { items, removeItem, clearAll, isCompareOpen, setCompareOpen } =
     useCompareStore();
   const addToCart = useAddToCart();
@@ -160,7 +161,7 @@ export function CompareDrawer() {
       categories: item.categories,
     } as any);
     toast.success(t('homepage.cart.itemAdded', { name: item.name }), {
-      description: `${CurrencyViewer(item.variant.sellPrice, CONFIG.DEFAULT_CURRENCY)}`,
+      description: `${CurrencyViewer(item.variant.sellPrice, item.variant.currencyType || shopCurrency)}`,
       action: {
         label: t('homepage.cart.viewCart'),
         onClick: () => useCartStore.getState().setCartOpen(true),
@@ -267,7 +268,7 @@ export function CompareDrawer() {
                             <span className="text-sm sm:text-base font-bold text-ecommerce-text-primary">
                               {CurrencyViewer(
                                 item.variant.sellPrice,
-                                CONFIG.DEFAULT_CURRENCY,
+                                item.variant.currencyType || shopCurrency,
                               )}
                             </span>
                             {item.variant.oldSellPrice &&
@@ -276,7 +277,7 @@ export function CompareDrawer() {
                                 <span className="text-xs text-ecommerce-text-muted line-through">
                                   {CurrencyViewer(
                                     item.variant.oldSellPrice,
-                                    CONFIG.DEFAULT_CURRENCY,
+                                    item.variant.currencyType || shopCurrency,
                                   )}
                                 </span>
                               )}

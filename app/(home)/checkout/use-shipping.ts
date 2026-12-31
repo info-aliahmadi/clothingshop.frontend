@@ -11,6 +11,9 @@ export function useShipping() {
   const t = useTranslations('homepage.paymentPage');
   const {data} = useQuery({
     queryKey: ['public-shipping'],
+    // Recheck the administrator's latest rates when a customer returns to the shop.
+    refetchOnWindowFocus: 'always',
+    refetchOnMount: 'always',
     queryFn: async () => {
       const result = await Fetch.Get<Result<ShippingRate>>(CONFIG.API_BASEPATH + '/Order/Shipping', {cache: 'no-store'});
       return result.succeeded && result.data?.shippingAvailable ? result.data : null;

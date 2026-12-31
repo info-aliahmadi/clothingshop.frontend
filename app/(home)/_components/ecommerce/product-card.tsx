@@ -1,5 +1,6 @@
 'use client';
 
+import {useProductCurrency} from '@root/app/ShopSettingsProvider';
 import {useAttributeTypes} from '@root/app/types/useAttributeTypes';
 import { ShoppingCart, Heart, Eye, GitCompareArrows, Check } from 'lucide-react';
 import { StarRating } from '../ui/star-rating';
@@ -17,7 +18,6 @@ import { GetImage, productPath } from '../../_lib/utils';
 import CartItem from '../../_types/Order/CartItem';
 import CompareItem from '../../_types/Product/CompareItem';
 import CurrencyViewer from '@root/utils/CurrencyViewer';
-import CONFIG from '@root/config';
 import { getAttributeIcon, getListingAttributes } from '../../_lib/product-listing';
 
 interface ProductCardProps {
@@ -32,6 +32,7 @@ export function ProductCard({
   index = 0,
   imageAspectClassName = 'aspect-[4/3] sm:aspect-square',
 }: Readonly<ProductCardProps>) {
+  const {shopCurrency, defaultCurrency, wrongUnit} = useProductCurrency(product.currencyType);
   const category = product.categories?.find((c) => Boolean(c?.color?.trim())) ?? product.categories?.[0];
   const categoryColor = category?.color?.trim();
   const image = GetImage(product.imagePreview, true);
@@ -319,7 +320,7 @@ export function ProductCard({
               )}
             </div>
 
-            {!product.disableBuyButton && (
+            {!product.disableBuyButton && !wrongUnit && (
               <motion.div
                 className="absolute bottom-3 end-3 hidden opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:block"
                 whileTap={{ scale: 0.9 }}
@@ -414,6 +415,7 @@ export function ProductCard({
 
               <div className="flex min-w-0 items-end justify-between gap-3">
                 <div className="min-w-0 flex flex-col gap-0.5">
+                  {wrongUnit && <span className="text-xs font-medium text-ecommerce-amber">{t('pages.currencyReview.unavailable', {code: defaultCurrency})}</span>}
                   {product.callForPrice ? (
                     <span className="text-sm font-bold text-ecommerce-amber">
                       {t('homepage.productDetail.callForPrice')}
@@ -423,21 +425,21 @@ export function ProductCard({
                       <div className="flex flex-wrap items-baseline gap-1.5">
                         {hasMultipleVariants ? (
                           <span className="text-base font-bold leading-tight text-ecommerce-text-primary">
-                            {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                            {CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)}
                             <span className="mx-0.5 text-ecommerce-text-muted">–</span>
-                            {CurrencyViewer(maxSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                            {CurrencyViewer(maxSellPrice, product.currencyType || shopCurrency)}
                           </span>
                         ) : (
                           <>
                             <span className="text-lg font-bold text-ecommerce-text-primary">
-                              {CurrencyViewer(minSellPrice, product.currencyType || CONFIG.DEFAULT_CURRENCY)}
+                              {CurrencyViewer(minSellPrice, product.currencyType || shopCurrency)}
                             </span>
                             {cheapestVariant.oldSellPrice > 0 &&
                               cheapestVariant.oldSellPrice > cheapestVariant.sellPrice && (
                                 <span className="text-xs text-ecommerce-text-muted line-through">
                                   {CurrencyViewer(
                                     cheapestVariant.oldSellPrice,
-                                    product.currencyType || CONFIG.DEFAULT_CURRENCY,
+                                    product.currencyType || shopCurrency,
                                   )}
                                 </span>
                               )}
@@ -447,7 +449,7 @@ export function ProductCard({
                       {savings > 0 && (
                         <span className="text-xs font-medium text-ecommerce-emerald">
                           {t('homepage.common.saveAmount', {
-                            amount: CurrencyViewer(savings, product.currencyType || CONFIG.DEFAULT_CURRENCY),
+                            amount: CurrencyViewer(savings, product.currencyType || shopCurrency),
                           })}
                         </span>
                       )}
@@ -496,9 +498,9 @@ export function ProductCard({
                     />
                   </button>
                 )}
-                {!product.disableBuyButton && (
+                {!product.disableBuyButton && !wrongUnit && (
                   <Button
-                    disabled={totalStock === 0}
+                    disabled={wrongUnit || totalStock === 0}
                     onClick={handleAddToCart}
                     size="sm"
                     className={`h-9 min-w-0 flex-1 gap-1.5 rounded-lg px-2 text-sm font-medium transition-colors duration-200 active:scale-[0.98] ripple btn-shine sm:h-10 sm:flex-none sm:px-4 ${justAdded

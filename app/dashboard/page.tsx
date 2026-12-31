@@ -72,7 +72,7 @@ import {
 } from '@ant-design/icons';
 import NotificationActivityModel from '@root/app/types/NotificationActivityModel';
 import CONFIG from '@root/config';
-import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
+import {useShopSettings} from '@root/app/ShopSettingsProvider';
 import PaymentStatus, {
   paymentStatusLabelKeys,
 } from '@root/app/types/enums/PaymentStatus';
@@ -269,7 +269,8 @@ const DashboardDefault = () => {
     };
   }, [session?.accessToken, sessionStatus]);
 
-  const currency = overview?.defaultCurrencyType ?? CurrencyTypes.Toman;
+  const shop = useShopSettings();
+  const currency = overview?.defaultCurrencyType ?? shop.currencyType;
 
   const formatMoney = (value: number) =>
     Number(value).toCurrency(currency) as string;
