@@ -256,7 +256,7 @@ export default function VariantSelector({ variants, onVariantChange }: Readonly<
                           ? 'border-ecommerce-red ring-2 ring-ecommerce-red/20 scale-120 hover:scale-120'
                           : 'border-ecommerce-border hover:border-ecommerce-text-muted hover:scale-120'
                         }`}
-                      style={{ backgroundColor: 'var(--' + opt.key + ', ' + opt.key + ')' }}
+                      style={{ backgroundColor: /^#[0-9a-f]{6}$/i.test(opt.key) ? opt.key : 'var(--' + opt.key + ', ' + opt.key + ')' }}
                       aria-label={opt.displayName}
                       title={opt.displayName}
                       disabled={!isAvailable}
