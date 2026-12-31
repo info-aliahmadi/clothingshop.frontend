@@ -1,5 +1,8 @@
 'use client';
 
+import {currencyLabel, currencyUnit} from '@root/app/types/enums/CurrencyTypes';
+import CurrencyInput from '@dashboard/_components/Currency/CurrencyInput';
+
 import {useEffect, useState} from 'react';
 import {useSession} from 'next-auth/react';
 import {useLocale, useTranslations} from 'next-intl';
@@ -59,7 +62,7 @@ export default function ShippingSettings() {
     Number(Number(value).toFixed(digits)) === Number(value);
   const valid = policy === 'Free' || (fixed && supported && validAmount(cost) &&
     (!limited || validAmount(threshold)) && modes.includes(paymentMode));
-  const money = (value: string) => new Intl.NumberFormat(locale, {maximumFractionDigits: digits}).format(Number(value)) + ' ' + currency;
+  const money = (value: string) => new Intl.NumberFormat(locale, {maximumFractionDigits: digits}).format(Number(value)) + ' ' + currencyLabel(currency);
 
   // Exclude inactive charges even if the user switched policies while editing.
   async function save(reset = false) {
@@ -84,9 +87,9 @@ export default function ShippingSettings() {
   }
 
   const amount = (label: string, value: string, change: (v: string) => void) => (
-    <TextField label={label + ' (' + currency + ')'} type="number" required value={value}
-      onChange={event => change(event.target.value)} error={!!value && !validAmount(value)}
-      slotProps={{htmlInput: {min: step, step, dir: 'ltr'}}} helperText={digits ? t('decimal') : t('whole')} />
+    <CurrencyInput label={label} currencyType={currencyUnit(currency)} required value={value}
+      onChange={amount=>change(amount ? String(amount) : '')} error={!!value && !validAmount(value)}
+      helperText={digits ? t('decimal') : t('whole')} />
   );
 
   return <Stack component="form" spacing={3} onChange={() => setNotice(undefined)}
@@ -94,7 +97,7 @@ export default function ShippingSettings() {
     <Stack direction="row" spacing={1.5} sx={{alignItems: 'center'}}>
       <LocalShipping color="primary" />
       <Typography variant="h6">{t('ground')}</Typography>
-      <Chip size="small" label={currency} />
+      <Chip size="small" label={currencyLabel(currency)} />
     </Stack>
     {!settings.available && <Alert severity="warning">{t('unavailable')}</Alert>}
     <Box component="fieldset" disabled={busy} sx={{border: 0, p: 0, m: 0, minWidth: 0,

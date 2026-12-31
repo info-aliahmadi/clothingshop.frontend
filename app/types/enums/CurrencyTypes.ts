@@ -24,3 +24,18 @@ export const currencyLabelKeys: Record<number, string> = {
   [CurrencyTypes.Euro]: "fields.siteSetting.currencyTypes.Euro",
   [CurrencyTypes.Dinar]: "fields.siteSetting.currencyTypes.Dinar"
 };
+// Settings persist codes. Only the displayed label uses the local currency name.
+export function currencyUnit(code:string):CurrencyTypes {
+  switch(code) {
+    case 'IRT': return CurrencyTypes.Toman;
+    case 'IRR': return CurrencyTypes.Rial;
+    case 'USD': return CurrencyTypes.Dollar;
+    case 'EUR': return CurrencyTypes.Euro;
+    case 'IQD': return CurrencyTypes.Dinar;
+    default: return CurrencyTypes.None;
+  }
+}
+
+export function currencyLabel(code:string) {
+  return currencyCodeMap[currencyUnit(code)] || code;
+}

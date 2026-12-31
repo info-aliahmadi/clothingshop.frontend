@@ -1,5 +1,7 @@
 'use client';
 
+import {currencyLabel} from '@root/app/types/enums/CurrencyTypes';
+
 import {useEffect, useState} from 'react';
 import {useSession} from 'next-auth/react';
 import {useLocale, useTranslations} from 'next-intl';
@@ -69,7 +71,7 @@ export default function PaymentSettings() {
       if (valid && dirty) void submit(false);
     }}>
       <Stack direction="row" sx={{alignItems:'center',gap:1,flexWrap:'wrap'}}>
-        <Chip label={t('currency',{currency:saved.currency})} variant="outlined"/>
+        <Chip label={t('currency',{currency:currencyLabel(saved.currency)})} variant="outlined"/>
         <Chip color={saved.activeProvider?'success':'default'}
           label={saved.activeProvider?t('active',{name:label(saved.activeProvider)}):t('inactive')}/>
       </Stack>
@@ -94,10 +96,10 @@ export default function PaymentSettings() {
               <Chip size="small" variant="outlined" color={p.configured?'success':'warning'}
                 label={t(p.configured?'configured':'missing')}/>
               <Chip size="small" color={p.compatible?'success':'default'}
-                label={t(p.compatible?'compatible':'incompatible',{currency:saved.currency})}/>
+                label={t(p.compatible?'compatible':'incompatible',{currency:currencyLabel(saved.currency)})}/>
             </Stack>
             <Typography variant="body2" color="text.secondary" sx={{mt:1}}>
-              {t('currencies',{list:p.currencies.join(' / ')})}
+              {t('currencies',{list:p.currencies.map(currencyLabel).join(' / ')})}
             </Typography>
           </Box>;
         })}

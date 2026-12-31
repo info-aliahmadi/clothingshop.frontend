@@ -1,5 +1,7 @@
 'use client';
 
+import {currencyLabel} from '@root/app/types/enums/CurrencyTypes';
+
 import {useEffect,useState} from 'react';
 import {Alert,Button,Dialog,DialogActions,DialogContent,DialogTitle,Stack,Typography} from '@mui/material';
 import {useTranslations} from 'next-intl';
@@ -29,7 +31,7 @@ export default function CurrencyReview({jwt,current,target,reset,close,confirm}:
 
   const ready=impact && (!code || impact.target===code);
   const details=ready && <Stack spacing={1}>
-    <Typography>{t('summary',{products:impact.products,wallets:impact.wallets,cards:impact.cards,code:impact.target})}</Typography>
+    <Typography>{t('summary',{products:impact.products,wallets:impact.wallets,cards:impact.cards,code:currencyLabel(impact.target)})}</Typography>
     {impact.shipping && <Typography>{t('shipping')}</Typography>}
     {impact.wrapping && <Typography>{t('wrapping')}</Typography>}
     <Typography>{t('preserve')}</Typography>
@@ -43,7 +45,7 @@ export default function CurrencyReview({jwt,current,target,reset,close,confirm}:
     <DialogTitle>{t('title')}</DialogTitle>
     <DialogContent>
       {failed ? <Alert severity="error">{t('failed')}</Alert> : ready ? <>
-        <Typography variant="h5" sx={{mb:2}}>{t('change',{from:current,to:impact.target})}</Typography>
+        <Typography variant="h5" sx={{mb:2}}>{t('change',{from:currencyLabel(current),to:currencyLabel(impact.target)})}</Typography>
         {details}
       </> : t('loading')}
     </DialogContent>

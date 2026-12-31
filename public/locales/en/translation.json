@@ -1766,6 +1766,7 @@
       "mixed": "Items use different currencies. Remove incompatible items to see the total."
     },
     "walletSettings": {
+      "add": "Add",
       "title": "Wallet & gift cards",
       "wallet": "Wallet",
       "cards": "Gift cards",
@@ -1785,7 +1786,7 @@
       "months": "Validity in months",
       "never": "Never expire",
       "offline": "Checkout, top-ups and purchases require a compatible payment provider. Review payment settings.",
-      "irt": "Bank withdrawals are only available in IRT.",
+      "irt": "Bank withdrawals are only available in تومان.",
       "needsWallet": "Enable the wallet to activate gift cards.",
       "needsRedeem": "Enable redemption before selling cards.",
       "smtp": "Email delivery requires SMTP. Review notification settings.",

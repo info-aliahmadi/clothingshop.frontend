@@ -61,6 +61,7 @@ import { WishlistTab } from './_components/wishlist-tab';
 import { AddressesTab } from './_components/addresses-tab';
 import { SettingsTab } from './_components/settings-tab';
 import { MessagesTab } from './_components/messages-tab';
+import { useCheckoutGateway } from '../checkout/gateway';
 import { WalletTab } from './_components/wallet-tab';
 import { GiftCardsTab } from './_components/gift-cards-tab';
 import CONFIG from '@root/config';
@@ -72,7 +73,6 @@ const pageVariants: any = {
   exit: { opacity: 0, y: -8, transition: { duration: 0.2 } },
 };
 
-const VALID_TABS: TabId[] = ['dashboard', 'orders', 'wishlist', 'addresses', 'messages', 'wallet', 'giftCards', 'settings'];
 
 // ─── Profile Page Component ───────────────────────────────────────
 export default function ProfilePage() {
@@ -88,9 +88,15 @@ export default function ProfilePage() {
     }
   }, [status, router]);
 
+  // Apply the same rules to deep links, mobile tabs and desktop navigation.
+  const { gateway } = useCheckoutGateway(session?.user?.accessToken);
+  const walletEnabled = gateway.wallet.enabled;
+  const cardsEnabled = walletEnabled && gateway.wallet.giftCardsEnabled;
+  const visibleTabs = NAV_ITEMS.filter(({ id }) =>
+    id === 'wallet' ? walletEnabled : id === 'giftCards' ? cardsEnabled : true);
   const tabFromUrl = searchParams.get('tab') as TabId | null;
   const activeTab: TabId =
-    tabFromUrl && VALID_TABS.includes(tabFromUrl) ? tabFromUrl : 'dashboard';
+    tabFromUrl && visibleTabs.some(item => item.id === tabFromUrl) ? tabFromUrl : 'dashboard';
 
   const setActiveTab = useCallback(
     (tab: TabId) => {
@@ -144,7 +150,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const jwt = session?.user?.accessToken;
-    if (!jwt) {
+    if (!jwt || !walletEnabled) {
       setWalletBalance(null);
       setWalletReserved(0);
       setActiveGiftCardCount(0);
@@ -154,7 +160,7 @@ export default function ProfilePage() {
     const service = new MyOrderService(jwt);
     Promise.all([
       service.getStoreCreditBalance(),
-      service.getMyActiveGiftCardCount(),
+      cardsEnabled ? service.getMyActiveGiftCardCount() : null,
     ]).then(([balanceRes, giftRes]) => {
       if (cancelled) return;
       if (balanceRes.succeeded && balanceRes.data) {
@@ -165,7 +171,7 @@ export default function ProfilePage() {
         setWalletBalance(null);
         setWalletReserved(0);
       }
-      if (giftRes.succeeded && typeof giftRes.data === 'number') {
+      if (giftRes?.succeeded && typeof giftRes.data === 'number') {
         setActiveGiftCardCount(giftRes.data);
       } else {
         setActiveGiftCardCount(0);
@@ -180,7 +186,7 @@ export default function ProfilePage() {
     return () => {
       cancelled = true;
     };
-  }, [session?.user?.accessToken, activeTab, shopCurrency]);
+  }, [session?.user?.accessToken, activeTab, shopCurrency, walletEnabled, cardsEnabled]);
 
   const fetchAddresses = async () => {
     if (!session?.user?.accessToken) return;
@@ -454,7 +460,7 @@ export default function ProfilePage() {
           {/* Mobile Tab Navigation */}
           <nav className="md:hidden mb-6 overflow-x-auto -mx-4 px-4 scrollbar-hide" aria-label="Profile tabs">
             <div className="flex gap-1 bg-ecommerce-surface rounded-xl p-1 min-w-max">
-              {NAV_ITEMS.map((item) => {
+              {visibleTabs.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
                 return (
@@ -501,7 +507,7 @@ export default function ProfilePage() {
                     </Avatar>
                     <h3 className="mt-3 font-bold text-ecommerce-text-primary">{userName}</h3>
                     <p className="text-sm text-ecommerce-text-muted mt-0.5">{userEmail}</p>
-                    {walletBalance != null && (
+                    {walletEnabled && walletBalance != null && (
                       <button
                         type="button"
                         onClick={() => setActiveTab('wallet')}
@@ -533,7 +539,7 @@ export default function ProfilePage() {
                 {/* Nav */}
                 <Card className="bg-ecommerce-surface border-ecommerce-border p-2">
                   <nav className="flex flex-col gap-1">
-                    {NAV_ITEMS.map((item) => {
+                    {visibleTabs.map((item) => {
                       const Icon = item.icon;
                       const isActive = activeTab === item.id;
                       return (

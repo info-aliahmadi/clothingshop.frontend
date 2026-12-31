@@ -9,6 +9,13 @@ import {
 import CurrencyTypes from '@root/app/types/enums/CurrencyTypes';
 import { GetCurrencySymbol } from '@root/utils/CurrencyViewer';
 
+// Group the integer string only, preserving a trailing decimal point and typed zeros.
+function groupAmount(raw:string) {
+  const [whole, fraction] = raw.split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return fraction === undefined ? grouped : grouped + '.' + fraction.slice(0, 2);
+}
+
 interface CurrencyInputProps extends Omit<
   TextFieldProps,
   'onChange' | 'value'
@@ -42,21 +49,28 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     const handleChange = useCallback(
       (event: React.ChangeEvent<HTMLInputElement>) => {
         const inputValue = event.target.value;
-        const rawValue = inputValue.replace(/,/g, '');
-        const numberRegex = shouldAllowDecimals ? /^\d*\.?\d{0,}$/ : /^\d*$/;
+        // Accept Persian and Arabic keyboards while emitting numeric values to forms.
+        const rawValue = inputValue.replace(/[۰-۹٠-٩]/g, digit => String(digit.charCodeAt(0) & 15))
+          .replace(/[,٬]/g, '').replace('٫', '.');
+        const numberRegex = shouldAllowDecimals ? /^\d*\.?\d{0,2}$/ : /^\d*$/;
 
         if (rawValue === '' || numberRegex.test(rawValue)) {
+          // Track the caret by digits, so adding a separator doesn't move it to the end.
+          const input = event.target;
+          const before = inputValue.slice(0, input.selectionStart ?? inputValue.length).replace(/[,٬]/g, '');
+          const formatted = groupAmount(rawValue);
+          let caret = 0;
+          for (let count = 0; count < before.length && caret < formatted.length; ) {
+            if (formatted[caret++] !== ',') count++;
+          }
+          input.value = formatted;
+          input.setSelectionRange(caret, caret);
           setInternalValue(rawValue);
           onChange?.(parseFloat(rawValue) || 0);
         }
       },
       [onChange, shouldAllowDecimals],
     );
-
-    const handleClear = useCallback(() => {
-      setInternalValue('');
-      onChange?.(0);
-    }, [onChange]);
 
     const handleFocus = useCallback(
       (event: React.FocusEvent<HTMLInputElement>) => {
@@ -72,31 +86,6 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
         other.onBlur?.(event);
       },
       [other.onBlur],
-    );
-
-    const getDisplayValue = useCallback(
-      (val: string) => {
-        if (!val && val !== '0') return '';
-
-        if (isFocused) {
-          return val;
-        }
-
-        const numberValue = parseFloat(val);
-        if (isNaN(numberValue)) return '';
-
-        if (shouldAllowDecimals) {
-          const parts = val.split('.');
-          if (parts.length > 1) {
-            const decimalPart = parts[1].slice(0, 2);
-            return `${parts[0]}.${decimalPart}`;
-          }
-          return val;
-        }
-
-        return new Intl.NumberFormat('en-US').format(numberValue);
-      },
-      [isFocused, shouldAllowDecimals],
     );
 
     const currencySymbol = useCallback(() => {
@@ -115,7 +104,20 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     return (
       <TextField
         {...other}
-        value={getDisplayValue(internalValue)}
+        type="text"
+        value={groupAmount(internalValue)}
+        onKeyDown={event=>{
+          other.onKeyDown?.(event);
+          const input = event.target;
+          if (event.defaultPrevented || !(input instanceof HTMLInputElement)) return;
+          const pos = input.selectionStart;
+          if (pos == null || pos !== input.selectionEnd) return;
+          // Include adjacent grouping marks when removing a digit.
+          if (event.key === 'Backspace' && input.value[pos-1] === ',')
+            input.setSelectionRange(pos-2,pos);
+          if (event.key === 'Delete' && input.value[pos] === ',')
+            input.setSelectionRange(pos,pos+2);
+        }}
         error={error}
         onChange={handleChange}
         onFocus={handleFocus}
@@ -135,7 +137,8 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
                 </InputAdornment>
               ) : undefined,
             inputProps: {
-              pattern: shouldAllowDecimals ? '[0-9]*[.,]?[0-9]*' : '[0-9]*',
+              inputMode: shouldAllowDecimals ? 'decimal' : 'numeric',
+              dir: 'ltr',
               style: {textAlign: 'center'},
             },
           },

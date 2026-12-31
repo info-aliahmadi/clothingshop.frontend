@@ -1,5 +1,8 @@
 'use client';
 
+import {currencyLabel, currencyUnit} from '@root/app/types/enums/CurrencyTypes';
+import CurrencyInput from '@dashboard/_components/Currency/CurrencyInput';
+
 import {refreshShopSettings} from '@root/app/ShopSettingsProvider';
 import CurrencyReview from './CurrencyReview';
 import {useEffect, useState} from 'react';
@@ -82,7 +85,7 @@ function Section({group, name, fields}: {group:Group; name:string; fields:string
   };
   const options = (names:string[], first=1) => names.map((key,i)=>({id:i+first,name:t(key)}));
   const lists:Record<string, {id:number|string;name:string}[]> = {
-    defaultCurrency: ['IRT','USD','EUR','IRR','IQD'].map(id=>({id,name:id})),
+    defaultCurrency: ['IRT','USD','EUR','IRR','IQD'].map(id=>({id,name:currencyLabel(id)})),
     defaultLanguage: options(['arabic','persian','english']),
     defaultTheme: options(['light','dark','system'],0),
     defaultMeasure: options(['kg','unit','box','meter','liter','gram','mesghal']),
@@ -100,7 +103,9 @@ function Section({group, name, fields}: {group:Group; name:string; fields:string
         gridTemplateColumns:{xs:'1fr',md:'1fr 1fr'}}}>
         {fields.map(field=>{
           const current = value[field];
-          const label = t(field) + (field === 'amount' ? ' ('+currency+')' : '');
+          const label = t(field);
+          if (field === 'amount') return <CurrencyInput required key={field} label={label}
+            currencyType={currencyUnit(currency)} value={String(current ?? '')} onChange={amount=>update(field,amount)}/>;
           if (typeof current === 'boolean') return <FormControlLabel key={field} label={label}
             control={<Switch checked={current} onChange={(_,checked)=>update(field,checked)} />} />;
           if (lists[field]) return <TextField select required key={field} label={label} value={current}
@@ -108,9 +113,8 @@ function Section({group, name, fields}: {group:Group; name:string; fields:string
             {lists[field].map(item=><MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}
           </TextField>;
           const numeric = !['domain','name'].includes(field);
-          const amount = field === 'amount';
           return <TextField required key={field} label={label} type={numeric?'number':'text'} value={current}
-            slotProps={{htmlInput:numeric ? {min:amount?0:1,step:amount && ['USD','EUR'].includes(currency)?0.01:1}
+            slotProps={{htmlInput:numeric ? {min:1,step:1}
               : {maxLength:field === 'name'?100:253}}}
             onChange={e=>update(field,numeric && e.target.value ? Number(e.target.value) : e.target.value)} />;
         })}

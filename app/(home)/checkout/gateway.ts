@@ -16,6 +16,8 @@ export interface AmountPolicy {
 }
 
 interface WalletPolicy {
+  enabled: boolean;
+  giftCardsEnabled: boolean;
   topUp: AmountPolicy;
   withdrawal: AmountPolicy;
   giftCard: AmountPolicy;
@@ -42,7 +44,7 @@ export interface CheckoutGateway extends ShippingRate {
 
 // Fail closed when settings cannot be loaded. Online has numeric value zero.
 const unavailable: CheckoutGateway = {
-  wallet: {topUp: disabled, withdrawal: disabled, giftCard: disabled, allowCheckout: false,
+  wallet: {enabled: false, giftCardsEnabled: false, topUp: disabled, withdrawal: disabled, giftCard: disabled, allowCheckout: false,
     allowPartialPayment: false, allowRedemption: false, allowEmailDelivery: false, expirationMonths: 0},
   shippingAvailable: false, shippingMethodId: ShippingMethod.Ground, shippingPaymentMode: 'CustomerChoice',
   method: null, provider: null, currency: CurrencyTypes.None, shippingCost: 0, freeShippingThreshold: null, giftWrapEnabled: false, giftWrapAmount: 0,

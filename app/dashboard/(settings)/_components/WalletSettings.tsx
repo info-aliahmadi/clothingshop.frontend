@@ -1,9 +1,12 @@
 'use client';
 
+import {currencyLabel, currencyUnit} from '@root/app/types/enums/CurrencyTypes';
+import CurrencyInput from '@dashboard/_components/Currency/CurrencyInput';
+
 import {useEffect, useState} from 'react';
 import {useSession} from 'next-auth/react';
 import {useLocale, useTranslations} from 'next-intl';
-import {Alert, Autocomplete, Button, Checkbox, Chip, FormControlLabel, Link, Skeleton, Stack, Switch, Tab, Tabs, TextField, Typography} from '@mui/material';
+import {Alert, Button, Checkbox, Chip, FormControlLabel, Link, Skeleton, Stack, Switch, Tab, Tabs, TextField, Typography} from '@mui/material';
 import MainCard from '@dashboard/_components/MainCard';
 import SettingActions from './SettingActions';
 import WalletSettingsService, {type Limits, type WalletSettingsModel, type Section} from '../_service/WalletSettingsService';
@@ -16,18 +19,33 @@ function Range({title,value,change,model}:{
   const min = value.minimumAmount ?? limits.minimumAmount!;
   const max = value.maximumAmount ?? limits.maximumAmount!;
   const presets = value.presets ?? limits.presets!.filter(n=>n>=min && n<=max);
-  const step = limits.precision === 0 ? 1 : 0.01;
+  const unit = currencyUnit(model.currency);
+  const [draft,setDraft] = useState<number|string>('');
+  const amount = Number(draft);
+  const canAdd = amount > 0 && amount >= min && amount <= max && !presets.includes(amount);
+  function addPreset() {
+    if (!canAdd) return;
+    change({presets:[...presets,amount].sort((a,b)=>a-b)});
+    setDraft('');
+  }
   return <Stack spacing={2}>
-    <Typography variant="subtitle1">{title} · {model.currency}</Typography>
+    <Typography variant="subtitle1">{title}</Typography>
     <Stack direction={{xs:'column',sm:'row'}} spacing={2}>
       {(['minimumAmount','maximumAmount'] as const).map(key=>
-        <TextField fullWidth required key={key} type="number" label={t(key)}
-          value={value[key] ?? limits[key]} slotProps={{htmlInput:{min:step, step}}}
-          onChange={e=>change({[key]:Number(e.target.value)})}/>)}
+        <CurrencyInput fullWidth required key={key} label={t(key)} currencyType={unit}
+          value={value[key] ?? limits[key] ?? ''} onChange={amount=>change({[key]:amount})}/>)}
     </Stack>
-    <Autocomplete multiple freeSolo autoSelect options={[]} value={presets.map(String)}
-      onChange={(_,items)=>change({presets:items.map(Number)})}
-      renderInput={params=><TextField {...params} label={t('presets')} helperText={t('presetHint')}/>}/>
+    <Stack direction="row" spacing={1} sx={{alignItems:'flex-start'}}>
+      <CurrencyInput fullWidth currencyType={unit} label={t('presets')} value={draft}
+        onChange={n=>setDraft(n || '')} error={!!draft && !canAdd}
+        helperText={draft && !canAdd ? t('invalid') : t('presetHint')}
+        onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addPreset();e.currentTarget.querySelector('input')?.blur();}}}/>
+      <Button type="button" disabled={!canAdd} onClick={addPreset}>{t('add')}</Button>
+    </Stack>
+    <Stack direction="row" sx={{flexWrap:'wrap',gap:1}}>
+      {presets.map(n=><Chip key={n} label={n.toLocaleString('en-US')+' '+currencyLabel(model.currency)}
+        onDelete={()=>change({presets:presets.filter(item=>item!==n)})}/>)}
+    </Stack>
   </Stack>;
 }
 
@@ -106,7 +124,7 @@ export default function WalletSettings() {
   };
   const valid = isWallet ? validRange(wallet.topUp) && validRange(wallet.withdrawal) :
     validRange(card) && Number.isInteger(card.expirationMonths) && card.expirationMonths>=0 && card.expirationMonths<=1200;
-  return <MainCard title={t('title')} secondary={<Chip label={currency}/>}>
+  return <MainCard title={t('title')} secondary={<Chip label={currencyLabel(currency)}/>}>
     <Stack spacing={2.5} component="form" onSubmit={e=>{e.preventDefault();if(valid && dirty && !mismatch) void submit();}}>
       <Tabs value={section} variant="fullWidth" onChange={(_,next)=>{
         if (busy || (dirty && !window.confirm(common('discard')))) return;
@@ -119,7 +137,7 @@ export default function WalletSettings() {
       {notice && <Alert severity={notice.error?'error':'success'}>{notice.message}</Alert>}
       {!online && <Alert severity="warning"><Link href="/dashboard/payment-settings">{t('offline')}</Link></Alert>}
       {mismatch ? <Alert severity="warning" action={<Button onClick={review}>{t('review')}</Button>}>
-        {t('changed',{from:snapshot.value.currency,to:currency})}</Alert> :
+        {t('changed',{from:currencyLabel(snapshot.value.currency),to:currencyLabel(currency)})}</Alert> :
         isWallet ? <>
           {toggle('walletOn',wallet.enabled,enabled=>changeWallet({enabled}))}
           {toggle('checkout',wallet.allowCheckout,allowCheckout=>changeWallet({allowCheckout}),!wallet.enabled)}

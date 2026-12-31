@@ -23,11 +23,14 @@ it('reviews old limits without carrying amounts into a different currency', asyn
   }});
   api.update.mockResolvedValue({succeeded:true});
   render(<NextIntlClientProvider locale="en" messages={messages} timeZone="UTC"><WalletSettings/></NextIntlClientProvider>);
+  expect(await screen.findByText(/These limits are in تومان/)).toBeInTheDocument();
   await user.click(await screen.findByText('Review limits'));
-  expect(screen.getAllByLabelText(/Minimum amount/)[0]).toHaveValue(0.01);
+  expect(screen.getAllByLabelText(/Minimum amount/)[0]).toHaveValue('0.01');
+  await user.type(screen.getAllByLabelText(/Suggested amounts/)[0],'۱۵{Enter}');
+  expect(screen.getByText('15 USD')).toBeInTheDocument();
   await user.click(screen.getByRole('button',{name:messages.pages.businessSettings.save}));
   expect(api.update).toHaveBeenCalledWith('Wallet','USD','w',expect.objectContaining({
-    currency:'USD',topUp:expect.objectContaining({minimumAmount:null,presets:null})
+    currency:'USD',topUp:expect.objectContaining({minimumAmount:null,presets:[5,10,15]})
   }));
 });
 
